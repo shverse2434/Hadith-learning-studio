@@ -1,0 +1,976 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'shoffice23@gmail.com'
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Connection validation probe doc (read-only)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // 1. Private User PII Collection
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidString(data.email, 3, 254)
+        && isValidString(data.displayName, 1, 120)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidUserPrivate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin())
+        && isValidUserPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 2. Public Profiles (No PII, No Role Fields)
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'institutionName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidString(data.displayName, 1, 120)
+        && (!('institutionName' in data) || isValidString(data.institutionName, 0, 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'institutionName', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 3. Admins Registry (Strictly Admin-Managed)
+    match /admins/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 4. Tenants
+    function isValidTenant(data) {
+      return data.keys().hasAll(['id', 'name', 'ownerId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'ownerId', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidString(data.name, 2, 160)
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /tenants/{tenantId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(tenantId)
+        && isValidTenant(incoming())
+        && incoming().id == tenantId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(tenantId) && (existing().ownerId == request.auth.uid || isAdmin())
+        && isValidTenant(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(tenantId);
+    }
+
+    // 5. Tenant Memberships (Non-privileged default student role for user self-join or admin assignment)
+    function isValidMembership(data) {
+      return data.keys().hasAll(['id', 'userId', 'tenantId', 'tenantName', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'tenantId', 'tenantName', 'role', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidId(data.tenantId)
+        && isValidString(data.tenantName, 1, 160)
+        && data.role in ['student', 'teacher', 'researcher', 'institution_admin', 'content_reviewer', 'platform_admin']
+        && data.status in ['active', 'invited', 'suspended']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /tenantMemberships/{membershipId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(membershipId)
+        && isValidMembership(incoming())
+        && incoming().id == membershipId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().userId == request.auth.uid && incoming().role == 'student' && exists(/databases/$(database)/documents/tenants/$(incoming().tenantId)))
+        );
+      allow update: if isAdmin() && isValidId(membershipId)
+        && isValidMembership(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'tenantName', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(membershipId);
+    }
+
+    // 6. Seven Hadith Collections Catalogue (Admin-managed writes; central public reads)
+    function isValidCollection(data) {
+      return data.keys().hasAll(['id', 'code', 'englishName', 'arabicName', 'banglaName', 'category', 'availabilityStatus', 'publicationScope', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'code', 'englishName', 'arabicName', 'banglaName', 'category', 'availabilityStatus', 'publicationScope', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidString(data.code, 2, 32)
+        && isValidString(data.englishName, 2, 120)
+        && isValidString(data.arabicName, 2, 120)
+        && isValidString(data.banglaName, 2, 120)
+        && data.category in ['kutub_al_sittah', 'independent_compilation']
+        && data.availabilityStatus in ['collection_configured', 'dataset_not_imported', 'import_in_progress', 'partially_imported', 'import_completed', 'verification_pending', 'verified_publication_ready']
+        && data.publicationScope == 'central_public'
+        && data.updatedAt is timestamp;
+    }
+
+    match /collections/{collectionId} {
+      allow get: if isSignedIn() && (existing().publicationScope == 'central_public' || isAdmin());
+      allow list: if isSignedIn() && resource.data.publicationScope == 'central_public';
+      allow create, update: if isAdmin() && isValidId(collectionId)
+        && isValidCollection(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 7. Master Hadith Records (Canonical + Personal/Tenant Scoped)
+    function isValidMasterHadith(data) {
+      return data.keys().hasAll(['id', 'code', 'ownerId', 'publicationScope', 'workflowState', 'title', 'arabicMatn', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'code', 'ownerId', 'tenantId', 'publicationScope', 'workflowState', 'title', 'banglaTitle', 'arabicMatn', 'normalizedArabicSearch', 'banglaTranslation', 'collectionCode', 'book', 'chapter', 'hadithNumber', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidString(data.code, 2, 64)
+        && isValidId(data.ownerId)
+        && (!('tenantId' in data) || isValidString(data.tenantId, 0, 128))
+        && data.publicationScope in ['personal_private', 'tenant_shared', 'central_public']
+        && data.workflowState in ['personal_draft', 'personal_published', 'institutional_pending_review', 'central_pending_review', 'central_verified']
+        && isValidString(data.title, 1, 240)
+        && (!('banglaTitle' in data) || isValidString(data.banglaTitle, 0, 240))
+        && isValidString(data.arabicMatn, 2, 12000)
+        && (!('normalizedArabicSearch' in data) || isValidString(data.normalizedArabicSearch, 0, 12000))
+        && (!('banglaTranslation' in data) || isValidString(data.banglaTranslation, 0, 12000))
+        && (!('collectionCode' in data) || isValidString(data.collectionCode, 0, 32))
+        && (!('book' in data) || isValidString(data.book, 0, 200))
+        && (!('chapter' in data) || isValidString(data.chapter, 0, 240))
+        && (!('hadithNumber' in data) || isValidString(data.hadithNumber, 0, 64))
+        && data.verificationStatus in ['Verified', 'Unverified']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /masterHadiths/{hadithId} {
+      allow get: if isSignedIn() && (
+        existing().ownerId == request.auth.uid ||
+        existing().publicationScope == 'central_public' ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.publicationScope == 'central_public'
+      );
+      allow create: if isVerifiedUser() && isValidId(hadithId)
+        && isValidMasterHadith(incoming())
+        && incoming().id == hadithId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            incoming().publicationScope != 'central_public' &&
+            incoming().workflowState != 'central_verified' &&
+            incoming().verificationStatus == 'Unverified'
+          )
+        );
+      allow update: if isVerifiedUser() && isValidId(hadithId)
+        && isValidMasterHadith(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().workflowState != 'central_verified' &&
+            incoming().workflowState != 'central_verified' &&
+            incoming().publicationScope != 'central_public' &&
+            incoming().verificationStatus == existing().verificationStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'banglaTitle', 'arabicMatn', 'normalizedArabicSearch', 'banglaTranslation', 'collectionCode', 'book', 'chapter', 'hadithNumber', 'workflowState', 'publicationScope', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(hadithId);
+    }
+
+    // 8. Hadith Occurrences
+    function isValidOccurrence(data) {
+      return data.keys().hasAll(['id', 'hadithId', 'ownerId', 'publicationScope', 'collectionCode', 'sourceHadithNumber', 'originalArabicText', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'hadithId', 'ownerId', 'publicationScope', 'collectionCode', 'editionId', 'sourceHadithNumber', 'originalArabicText', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.hadithId)
+        && isValidId(data.ownerId)
+        && data.publicationScope in ['personal_private', 'tenant_shared', 'central_public']
+        && isValidString(data.collectionCode, 2, 32)
+        && (!('editionId' in data) || isValidString(data.editionId, 0, 128))
+        && isValidString(data.sourceHadithNumber, 1, 64)
+        && isValidString(data.originalArabicText, 2, 12000)
+        && data.verificationStatus in ['Verified', 'Unverified']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /hadithOccurrences/{occurrenceId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().publicationScope == 'central_public' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || resource.data.publicationScope == 'central_public');
+      allow create: if isVerifiedUser() && isValidId(occurrenceId)
+        && isValidOccurrence(incoming())
+        && incoming().id == occurrenceId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/masterHadiths/$(incoming().hadithId))
+        && (isAdmin() || (incoming().publicationScope != 'central_public' && incoming().verificationStatus == 'Unverified'));
+      allow update: if isVerifiedUser() && isValidId(occurrenceId)
+        && isValidOccurrence(incoming())
+        && incoming().id == existing().id
+        && incoming().hadithId == existing().hadithId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (existing().ownerId == request.auth.uid && incoming().publicationScope != 'central_public' && incoming().diff(existing()).affectedKeys().hasOnly(['collectionCode', 'editionId', 'sourceHadithNumber', 'originalArabicText', 'updatedAt'])));
+      allow delete: if isAdmin() && isValidId(occurrenceId);
+    }
+
+    // 9. Sources & Editions
+    function isValidSource(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'publicationScope', 'sourceTitle', 'sourceType', 'licenceStatus', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'publicationScope', 'sourceTitle', 'sourceType', 'collectionCode', 'licenceStatus', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.publicationScope in ['personal_private', 'tenant_shared', 'central_public']
+        && isValidString(data.sourceTitle, 2, 240)
+        && isValidString(data.sourceType, 2, 64)
+        && (!('collectionCode' in data) || isValidString(data.collectionCode, 0, 32))
+        && data.licenceStatus in ['verified_permitted', 'attribution_required', 'restricted_internal', 'pending_clearance']
+        && data.verificationStatus in ['Verified', 'Unverified']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /sources/{sourceId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || existing().publicationScope == 'central_public' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || resource.data.publicationScope == 'central_public');
+      allow create: if isVerifiedUser() && isValidId(sourceId)
+        && isValidSource(incoming())
+        && incoming().id == sourceId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (incoming().publicationScope != 'central_public' && incoming().verificationStatus == 'Unverified'));
+      allow update: if isVerifiedUser() && isValidId(sourceId)
+        && isValidSource(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (existing().ownerId == request.auth.uid && incoming().publicationScope != 'central_public' && incoming().diff(existing()).affectedKeys().hasOnly(['sourceTitle', 'sourceType', 'collectionCode', 'licenceStatus', 'updatedAt'])));
+      allow delete: if isAdmin() && isValidId(sourceId);
+    }
+
+    // 10. Private Documents (Uploaded PDFs)
+    function isValidDocument(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'accessScope', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'accessScope', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidString(data.title, 1, 240)
+        && data.accessScope in ['personal', 'institution']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /documents/{documentId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(documentId)
+        && isValidDocument(incoming())
+        && incoming().id == documentId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(documentId) && (existing().ownerId == request.auth.uid || isAdmin())
+        && isValidDocument(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'accessScope', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(documentId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 11. Generated Resources (Linked to Master Hadith)
+    function isValidGeneratedResource(data) {
+      return data.keys().hasAll(['id', 'masterHadithId', 'ownerId', 'resourceTypeId', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'masterHadithId', 'ownerId', 'resourceTypeId', 'status', 'evidenceClassification', 'language', 'modelId', 'promptVersion', 'versionNumber', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.masterHadithId)
+        && isValidId(data.ownerId)
+        && isValidString(data.resourceTypeId, 2, 64)
+        && data.status in ['not_generated', 'selected', 'queued', 'generating', 'generated', 'needs_review', 'approved', 'rejected', 'failed', 'superseded', 'archived']
+        && (!('evidenceClassification' in data) || isValidString(data.evidenceClassification, 2, 64))
+        && (!('language' in data) || data.language in ['ar', 'bn', 'ar-bn', 'en'])
+        && (!('modelId' in data) || isValidString(data.modelId, 2, 64))
+        && (!('promptVersion' in data) || isValidString(data.promptVersion, 2, 32))
+        && (!('versionNumber' in data) || (data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 10000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /generatedResources/{resourceId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(resourceId)
+        && isValidGeneratedResource(incoming())
+        && incoming().id == resourceId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/masterHadiths/$(incoming().masterHadithId));
+      allow update: if isVerifiedUser() && isValidId(resourceId) && (existing().ownerId == request.auth.uid || isAdmin())
+        && isValidGeneratedResource(incoming())
+        && incoming().id == existing().id
+        && incoming().masterHadithId == existing().masterHadithId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'evidenceClassification', 'language', 'modelId', 'promptVersion', 'versionNumber', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(resourceId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 12. Immutable Resource Version Snapshots (Step 3)
+    function isValidResourceVersion(data) {
+      return data.keys().hasAll(['id', 'resourceId', 'masterHadithId', 'ownerId', 'resourceTypeId', 'versionNumber', 'status', 'modelId', 'promptVersion', 'createdAt'])
+        && data.keys().hasOnly(['id', 'resourceId', 'masterHadithId', 'ownerId', 'resourceTypeId', 'versionNumber', 'status', 'modelId', 'promptVersion', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.resourceId)
+        && isValidId(data.masterHadithId)
+        && isValidId(data.ownerId)
+        && isValidString(data.resourceTypeId, 2, 64)
+        && data.versionNumber is int && data.versionNumber >= 1 && data.versionNumber <= 10000
+        && isValidString(data.status, 2, 32)
+        && isValidString(data.modelId, 2, 64)
+        && isValidString(data.promptVersion, 2, 32)
+        && data.createdAt is timestamp;
+    }
+
+    match /resourceVersions/{versionId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(versionId)
+        && isValidResourceVersion(incoming())
+        && incoming().id == versionId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 13. Complete Multi-Hadith Learning Packs (Step 3, default open_signed_in)
+    function isValidLearningPack(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'packCategory', 'visibility', 'hadithCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'tenantId', 'title', 'banglaTitle', 'packCategory', 'visibility', 'hadithCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && (!('tenantId' in data) || isValidString(data.tenantId, 0, 128))
+        && isValidString(data.title, 1, 240)
+        && (!('banglaTitle' in data) || isValidString(data.banglaTitle, 0, 240))
+        && data.packCategory in ['individual', 'daily_study', 'weekly_lesson', 'thematic', 'classroom_lesson', 'research_collection', 'exam_prep', 'memorisation_pack']
+        && data.visibility in ['open_signed_in', 'private_draft', 'institution_shared', 'class_assigned']
+        && data.hadithCount is int && data.hadithCount >= 1 && data.hadithCount <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /learningPacks/{packId} {
+      allow get: if isSignedIn() && (
+        existing().ownerId == request.auth.uid ||
+        existing().visibility == 'open_signed_in' ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.visibility == 'open_signed_in'
+      );
+      allow create: if isVerifiedUser() && isValidId(packId)
+        && isValidLearningPack(incoming())
+        && incoming().id == packId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(packId) && (existing().ownerId == request.auth.uid || isAdmin())
+        && isValidLearningPack(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'banglaTitle', 'packCategory', 'visibility', 'hadithCount', 'tenantId', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(packId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 14. MCQ Quiz Attempts (Owner-isolated, Append-only)
+    function isValidQuizAttempt(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'masterHadithId', 'score', 'totalQuestions', 'percentage', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'masterHadithId', 'score', 'totalQuestions', 'percentage', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.masterHadithId)
+        && data.score is int && data.score >= 0 && data.score <= 200
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 200
+        && data.percentage is int && data.percentage >= 0 && data.percentage <= 100
+        && data.createdAt is timestamp;
+    }
+
+    match /quizAttempts/{attemptId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(attemptId)
+        && isValidQuizAttempt(incoming())
+        && incoming().id == attemptId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 15. Study Activities (Owner-isolated, Append-only)
+    function isValidStudyActivity(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'eventType', 'masterHadithId', 'detail', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'eventType', 'masterHadithId', 'detail', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.eventType in ['reading_session', 'qa_practice', 'mcq_attempt', 'flashcard_review', 'audio_listen', 'resource_generated', 'resource_reviewed']
+        && isValidId(data.masterHadithId)
+        && isValidString(data.detail, 1, 240)
+        && data.createdAt is timestamp;
+    }
+
+    match /studyActivities/{activityId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(activityId)
+        && isValidStudyActivity(incoming())
+        && incoming().id == activityId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 16. AI Usage Logs (Owner-isolated & Admin readable, Append-only)
+    function isValidAiUsageLog(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'masterHadithId', 'resourceTypeId', 'modelId', 'totalTokens', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'masterHadithId', 'resourceTypeId', 'modelId', 'totalTokens', 'status', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.masterHadithId)
+        && isValidString(data.resourceTypeId, 2, 64)
+        && isValidString(data.modelId, 2, 64)
+        && data.totalTokens is int && data.totalTokens >= 0 && data.totalTokens <= 2000000
+        && data.status in ['completed', 'failed']
+        && data.createdAt is timestamp;
+    }
+
+    match /aiUsageLogs/{logId} {
+      allow get: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(logId)
+        && isValidAiUsageLog(incoming())
+        && incoming().id == logId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 17. Admin-Only Import Batches
+    function isValidImportBatch(data) {
+      return data.keys().hasAll(['id', 'collectionCode', 'providerId', 'initiatedBy', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'collectionCode', 'providerId', 'initiatedBy', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidString(data.collectionCode, 2, 32)
+        && isValidString(data.providerId, 2, 64)
+        && isValidId(data.initiatedBy)
+        && data.status in ['queued', 'processing', 'completed', 'partial_error', 'failed', 'rolled_back']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /importBatches/{batchId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(batchId)
+        && isValidImportBatch(incoming())
+        && incoming().id == batchId
+        && incoming().initiatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(batchId)
+        && isValidImportBatch(incoming())
+        && incoming().id == existing().id
+        && incoming().initiatedBy == existing().initiatedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 18. Immutable Audit Logs
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorId', 'action', 'targetType', 'targetId', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorId', 'action', 'targetType', 'targetId', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.actorId)
+        && isValidString(data.action, 2, 120)
+        && isValidString(data.targetType, 2, 64)
+        && isValidString(data.targetId, 1, 128)
+        && data.createdAt is timestamp;
+    }
+
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().actorId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 19. Step 4 Learning Paths
+    function isValidLearningPath(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'category', 'difficulty', 'visibility', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'tenantId', 'title', 'banglaTitle', 'category', 'difficulty', 'visibility', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && (!('tenantId' in data) || isValidString(data.tenantId, 0, 128))
+        && isValidString(data.title, 2, 240)
+        && (!('banglaTitle' in data) || isValidString(data.banglaTitle, 0, 240))
+        && isValidString(data.category, 2, 64)
+        && data.difficulty in ['beginner', 'intermediate', 'advanced', 'research']
+        && data.visibility in ['private_draft', 'open_signed_in', 'institution_shared']
+        && data.status in ['draft', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /learningPaths/{pathId} {
+      allow get: if isSignedIn() && (
+        existing().ownerId == request.auth.uid ||
+        existing().visibility == 'open_signed_in' ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.visibility == 'open_signed_in'
+      );
+      allow create: if isVerifiedUser() && isValidId(pathId)
+        && isValidLearningPath(incoming())
+        && incoming().id == pathId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(pathId) && (existing().ownerId == request.auth.uid || isAdmin())
+        && isValidLearningPath(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'banglaTitle', 'category', 'difficulty', 'visibility', 'status', 'tenantId', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(pathId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 20. Step 4 Learning Path Enrolments
+    function isValidLearningPathEnrolment(data) {
+      return data.keys().hasAll(['id', 'userId', 'learningPathId', 'status', 'enrolledAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'learningPathId', 'tenantId', 'status', 'enrolledAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidId(data.learningPathId)
+        && (!('tenantId' in data) || isValidString(data.tenantId, 0, 128))
+        && data.status in ['active', 'completed', 'paused']
+        && data.enrolledAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /learningPathEnrolments/{enrolmentId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(enrolmentId)
+        && isValidLearningPathEnrolment(incoming())
+        && incoming().id == enrolmentId
+        && incoming().userId == request.auth.uid
+        && incoming().enrolledAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(enrolmentId) && (existing().userId == request.auth.uid || isAdmin())
+        && isValidLearningPathEnrolment(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().learningPathId == existing().learningPathId
+        && incoming().enrolledAt == existing().enrolledAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(enrolmentId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // 21. Step 4 Lesson Progress Records
+    function isValidLessonProgress(data) {
+      return data.keys().hasAll(['id', 'userId', 'learningPathId', 'lessonId', 'status', 'assessmentPassed', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'learningPathId', 'lessonId', 'status', 'assessmentPassed', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidId(data.learningPathId)
+        && isValidId(data.lessonId)
+        && data.status in ['not_started', 'in_progress', 'completed', 'needs_revision', 'overdue']
+        && data.assessmentPassed is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /lessonProgress/{progressId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(progressId)
+        && isValidLessonProgress(incoming())
+        && incoming().id == progressId
+        && incoming().userId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(progressId) && (existing().userId == request.auth.uid || isAdmin())
+        && isValidLessonProgress(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().learningPathId == existing().learningPathId
+        && incoming().lessonId == existing().lessonId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assessmentPassed', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 22. Step 4 Institution Classes
+    function isValidInstitutionClass(data) {
+      return data.keys().hasAll(['id', 'tenantId', 'teacherId', 'title', 'enrolmentPolicy', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'tenantId', 'teacherId', 'title', 'enrolmentPolicy', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.tenantId)
+        && isValidId(data.teacherId)
+        && isValidString(data.title, 2, 200)
+        && data.enrolmentPolicy == 'institution_open'
+        && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /institutionClasses/{classId} {
+      allow get: if isSignedIn() && (
+        existing().teacherId == request.auth.uid ||
+        existing().enrolmentPolicy == 'institution_open' ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.teacherId == request.auth.uid ||
+        resource.data.enrolmentPolicy == 'institution_open'
+      );
+      allow create: if isVerifiedUser() && isValidId(classId)
+        && isValidInstitutionClass(incoming())
+        && incoming().id == classId
+        && incoming().teacherId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(classId) && (existing().teacherId == request.auth.uid || isAdmin())
+        && isValidInstitutionClass(incoming())
+        && incoming().id == existing().id
+        && incoming().tenantId == existing().tenantId
+        && incoming().teacherId == existing().teacherId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(classId);
+    }
+
+    // 23. Step 4 Class Memberships (Students may self-enrol only as student)
+    function isValidClassMembership(data) {
+      return data.keys().hasAll(['id', 'classId', 'tenantId', 'userId', 'role', 'status', 'joinedAt'])
+        && data.keys().hasOnly(['id', 'classId', 'tenantId', 'userId', 'role', 'status', 'joinedAt'])
+        && isValidId(data.id)
+        && isValidId(data.classId)
+        && isValidId(data.tenantId)
+        && isValidId(data.userId)
+        && data.role in ['student', 'teacher']
+        && data.status in ['active', 'removed']
+        && data.joinedAt is timestamp;
+    }
+
+    match /classMemberships/{membershipId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(membershipId)
+        && isValidClassMembership(incoming())
+        && incoming().id == membershipId
+        && incoming().joinedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().userId == request.auth.uid && incoming().role == 'student')
+        );
+      allow update: if isAdmin() && isValidId(membershipId)
+        && isValidClassMembership(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().joinedAt == existing().joinedAt;
+      allow delete: if isVerifiedUser() && isValidId(membershipId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // 24. Step 4 Assessment Metadata (Public metadata ONLY — zero answer keys)
+    function isValidAssessmentMeta(data) {
+      return data.keys().hasAll(['id', 'creatorId', 'title', 'assessmentType', 'isOfficialExam', 'totalMarks', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'tenantId', 'creatorId', 'title', 'assessmentType', 'isOfficialExam', 'totalMarks', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && (!('tenantId' in data) || isValidString(data.tenantId, 0, 128))
+        && isValidId(data.creatorId)
+        && isValidString(data.title, 2, 240)
+        && isValidString(data.assessmentType, 2, 64)
+        && data.isOfficialExam is bool
+        && data.totalMarks is int && data.totalMarks >= 1 && data.totalMarks <= 1000
+        && data.status in ['draft', 'published', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /assessments/{assessmentId} {
+      allow get: if isSignedIn() && (existing().creatorId == request.auth.uid || existing().status == 'published' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.creatorId == request.auth.uid || resource.data.status == 'published');
+      allow create: if isVerifiedUser() && isValidId(assessmentId)
+        && isValidAssessmentMeta(incoming())
+        && incoming().id == assessmentId
+        && incoming().creatorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().isOfficialExam == false);
+      allow update: if isVerifiedUser() && isValidId(assessmentId) && (existing().creatorId == request.auth.uid || isAdmin())
+        && isValidAssessmentMeta(incoming())
+        && incoming().id == existing().id
+        && incoming().creatorId == existing().creatorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'totalMarks', 'status', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(assessmentId) && (existing().creatorId == request.auth.uid || isAdmin());
+    }
+
+    // 25. Step 4 Assessment Attempt Summaries (No client score forgery)
+    function isValidAttemptSummary(data) {
+      return data.keys().hasAll(['id', 'assessmentId', 'userId', 'status', 'totalScore', 'totalPossible', 'percentage', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'assessmentId', 'userId', 'status', 'totalScore', 'totalPossible', 'percentage', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.assessmentId)
+        && isValidId(data.userId)
+        && data.status in ['in_progress', 'submitted', 'awaiting_teacher_review', 'graded']
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 1000
+        && data.totalPossible is int && data.totalPossible >= 1 && data.totalPossible <= 1000
+        && data.percentage is int && data.percentage >= 0 && data.percentage <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    match /assessmentAttemptSummaries/{attemptId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(attemptId)
+        && isValidAttemptSummary(incoming())
+        && incoming().id == attemptId
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'in_progress'
+        && incoming().totalScore == 0
+        && incoming().percentage == 0
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(attemptId)
+        && isValidAttemptSummary(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 26. Step 4 SM-2 Flashcard Progress
+    function isValidFlashcardSchedule(data) {
+      return data.keys().hasAll(['id', 'userId', 'flashcardId', 'masterHadithId', 'easeFactor', 'intervalDays', 'consecutiveSuccesses', 'reviewCount', 'nextReviewDate', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'flashcardId', 'masterHadithId', 'easeFactor', 'intervalDays', 'consecutiveSuccesses', 'reviewCount', 'nextReviewDate', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidString(data.flashcardId, 1, 160)
+        && isValidId(data.masterHadithId)
+        && (data.easeFactor is number || data.easeFactor is int) && data.easeFactor >= 1.0 && data.easeFactor <= 5.0
+        && (data.intervalDays is number || data.intervalDays is int) && data.intervalDays >= 0 && data.intervalDays <= 3650
+        && data.consecutiveSuccesses is int && data.consecutiveSuccesses >= 0 && data.consecutiveSuccesses <= 1000
+        && data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 10000
+        && data.nextReviewDate is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /flashcardProgress/{scheduleId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(scheduleId)
+        && isValidFlashcardSchedule(incoming())
+        && incoming().id == scheduleId
+        && incoming().userId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(scheduleId) && (existing().userId == request.auth.uid || isAdmin())
+        && isValidFlashcardSchedule(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().flashcardId == existing().flashcardId
+        && incoming().masterHadithId == existing().masterHadithId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['easeFactor', 'intervalDays', 'consecutiveSuccesses', 'reviewCount', 'nextReviewDate', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 27. Step 4 Learning Activities (Append-only)
+    function isValidLearningActivity(data) {
+      return data.keys().hasAll(['id', 'userId', 'activityType', 'detail', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'activityType', 'detail', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidString(data.activityType, 2, 64)
+        && isValidString(data.detail, 1, 240)
+        && data.createdAt is timestamp;
+    }
+
+    match /learningActivities/{activityId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(activityId)
+        && isValidLearningActivity(incoming())
+        && incoming().id == activityId
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 28. Step 4 In-App Notifications
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'category', 'title', 'message', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'category', 'title', 'message', 'read', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidString(data.category, 2, 64)
+        && isValidString(data.title, 1, 200)
+        && isValidString(data.message, 1, 400)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isAdmin() && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(notificationId)
+        && existing().userId == request.auth.uid
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isVerifiedUser() && isValidId(notificationId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // 29. Step 4 Notification Preferences
+    function isValidNotificationPref(data) {
+      return data.keys().hasAll(['userId', 'inAppEnabled', 'dueRevisionReminders', 'assignmentAlerts', 'assessmentResultAlerts', 'emailOptIn', 'emailDigestFrequency', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'inAppEnabled', 'dueRevisionReminders', 'assignmentAlerts', 'assessmentResultAlerts', 'emailOptIn', 'emailDigestFrequency', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.inAppEnabled is bool
+        && data.dueRevisionReminders is bool
+        && data.assignmentAlerts is bool
+        && data.assessmentResultAlerts is bool
+        && data.emailOptIn is bool
+        && data.emailDigestFrequency in ['never', 'daily', 'weekly']
+        && data.updatedAt is timestamp;
+    }
+
+    match /notificationPreferences/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidNotificationPref(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isOwner(userId)
+        && isValidNotificationPref(incoming())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['inAppEnabled', 'dueRevisionReminders', 'assignmentAlerts', 'assessmentResultAlerts', 'emailOptIn', 'emailDigestFrequency', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}

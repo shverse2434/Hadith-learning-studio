@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Core Brand & Glass-Clay Hybrid Tokens */
+  --color-emerald-primary: #145C45;
+  --color-sage-secondary: #789B83;
+  --color-ink-dark: #26332D;
+  --color-ink-muted: #718078;
+  --color-canvas-main: #F7F6F0;
+  --color-card-white: #FFFFFF;
+  --color-sage-pale: #EAF0E9;
+  --color-champagne-accent: #C5A56B;
+
+  /* Semantic Surface Scale */
+  --color-surface-bright: #F7F6F0;
+  --color-surface: #F7F6F0;
+  --color-background: #F7F6F0;
+  --color-surface-container-low: #EAF0E9;
+  --color-surface-container: #E4ECE3;
+  --color-surface-container-high: #DCE6DB;
+  --color-surface-container-highest: #D3DFD2;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-dim: #D8DBD4;
+  --color-surface-variant: #E4ECE3;
+  --color-surface-tint: #145C45;
+
+  --color-primary: #145C45;
+  --color-primary-container: #145C45;
+  --color-primary-deep: #0E4534;
+  --color-primary-fixed: #D5EDE1;
+  --color-primary-fixed-dim: #9FD0B9;
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-container: #E9F5EF;
+  --color-on-primary-fixed: #0B3326;
+  --color-on-primary-fixed-variant: #145C45;
+  --color-inverse-primary: #9FD0B9;
+
+  --color-secondary: #789B83;
+  --color-secondary-container: #EAF0E9;
+  --color-secondary-fixed: #D9E6DB;
+  --color-secondary-fixed-dim: #B8CEBD;
+  --color-on-secondary: #FFFFFF;
+  --color-on-secondary-container: #26332D;
+  --color-on-secondary-fixed: #1B2922;
+  --color-on-secondary-fixed-variant: #3D5447;
+
+  --color-tertiary: #C5A56B;
+  --color-tertiary-container: #6E5629;
+  --color-tertiary-fixed: #F5E9D3;
+  --color-tertiary-fixed-dim: #DFC89C;
+  --color-on-tertiary: #FFFFFF;
+  --color-on-tertiary-container: #FFF5E4;
+  --color-on-tertiary-fixed: #3B2C11;
+  --color-on-tertiary-fixed-variant: #5E481F;
+
+  --color-on-surface: #26332D;
+  --color-on-background: #26332D;
+  --color-on-surface-variant: #52615A;
+  --color-outline: #718078;
+  --color-outline-variant: #CBD5CD;
+  --color-inverse-surface: #26332D;
+  --color-inverse-on-surface: #F7F6F0;
+
+  --color-error: #BA1A1A;
+  --color-error-container: #FFDAD6;
+  --color-on-error: #FFFFFF;
+  --color-on-error-container: #93000A;
+
+  --font-serif: "Noto Serif", "Amiri", Georgia, serif;
+  --font-sans: "Manrope", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-arabic: "Amiri", "Noto Serif", serif;
+  --font-bangla: "Noto Sans Bengali", "Manrope", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #F7F6F0;
+    color: #26332D;
+    font-family: var(--font-sans);
+    overscroll-behavior: none;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+.font-arabic-script {
+  font-family: var(--font-arabic);
+}
+
+.font-bangla-script {
+  font-family: var(--font-bangla);
+}
+
+/* Glassmorphism & Claymorphism reusable primitives */
+.glass-surface {
+  background-color: rgba(247, 246, 240, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.glass-panel {
+  background-color: rgba(234, 240, 233, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(203, 213, 205, 0.45);
+}
+
+.clay-card {
+  background-color: #FFFFFF;
+  box-shadow: 0 8px 24px -4px rgba(38, 51, 45, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(203, 213, 205, 0.35);
+}
+
+.clay-card-raised {
+  background-color: #FFFFFF;
+  box-shadow: 0 12px 30px -6px rgba(20, 92, 69, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(20, 92, 69, 0.14);
+}
+
+.clay-button-primary {
+  background-color: #145C45;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(20, 92, 69, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.clay-button-primary:hover {
+  background-color: #0E4534;
+}
+
+.clay-button-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(20, 92, 69, 0.18);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

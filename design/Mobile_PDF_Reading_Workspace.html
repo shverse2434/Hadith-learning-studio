@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Serif:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#faf9f3;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-fixed": "#acf1d2", "surface-bright": "#faf9f3", "primary-container": "#145c45", "error": "#ba1a1a", "secondary-fixed-dim": "#abcfb5", "primary-fixed-dim": "#91d4b7", "surface-variant": "#e3e3dd", "on-primary-fixed": "#002116", "tertiary-fixed-dim": "#e4c285", "surface-container-highest": "#e3e3dd", "error-container": "#ffdad6", "secondary": "#446650", "primary": "#004330", "on-background": "#1b1c19", "background": "#faf9f3", "on-tertiary": "#ffffff", "on-surface-variant": "#3f4944", "surface-container": "#efeee8", "on-primary-container": "#8fd2b5", "inverse-on-surface": "#f2f1eb", "on-tertiary-container": "#e1bf83", "on-tertiary-fixed-variant": "#5a4312", "outline-variant": "#bfc9c2", "on-secondary-fixed-variant": "#2d4d3a", "tertiary": "#4c3606", "tertiary-container": "#654d1c", "on-primary": "#ffffff", "on-error": "#ffffff", "on-tertiary-fixed": "#271900", "inverse-primary": "#91d4b7", "surface-container-high": "#e9e8e2", "secondary-container": "#c6ecd0", "surface-container-lowest": "#ffffff", "outline": "#707974", "surface": "#faf9f3", "on-error-container": "#93000a", "secondary-fixed": "#c6ecd0", "surface-tint": "#266a52", "tertiary-fixed": "#ffdea5", "on-surface": "#1b1c19", "on-primary-fixed-variant": "#00513b", "on-secondary-container": "#4a6c56", "inverse-surface": "#30312d", "on-secondary": "#ffffff", "on-secondary-fixed": "#002110", "surface-container-low": "#f5f4ee", "surface-dim": "#dbdad4" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xl": "2.5rem", "space-md": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "gutter": "1.5rem", "margin": "2rem" }, "fontFamily": { "title-md": ["Manrope"], "label-sm": ["Inter"], "body-lg": ["Manrope"], "body-md": ["Manrope"], "label-md": ["Inter"], "label-lg": ["Inter"], "headline-md": ["Noto Serif"], "headline-sm": ["Manrope"], "headline-lg-mobile": ["Noto Serif"], "body-sm": ["Manrope"], "headline-lg": ["Noto Serif"] }, "fontSize": { "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "body-lg": ["18px", { "lineHeight": "30px", "fontWeight": "400" }], "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-[0_2px_8px_rgba(20,92,69,0.18)]"><span class="material-symbols-outlined text-primary-fixed text-[20px]">auto_stories</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">Hadith Studio</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">Reading</span></div></div><div class="flex items-center gap-1"><button aria-label="Search Hadith" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">search</span></button><button aria-label="Notifications" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary transition-colors relative" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-1 shadow-[0_2px_6px_rgba(0,67,48,0.2)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Document Metadata & Context Bar -->
+<div class="px-space-md pt-2 pb-3">
+<div class="bg-surface-container-low rounded-xl p-space-md shadow-sm relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-primary/5 pointer-events-none"></div>
+<div class="flex items-start justify-between gap-space-sm relative z-10">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">menu_book</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+              Classical Manuscript · Folio Scan
+            </span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface truncate leading-tight mt-0.5">
+              Sahih al-Bukhari
+            </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+              Kitab al-Wahy (Revelation) — Vol. 1
+            </p>
+</div>
+</div>
+<button aria-label="Folio options" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant hover:text-primary flex items-center justify-center shrink-0" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Live Pipeline Status Pill -->
+<div class="mt-3 pt-2.5 flex items-center justify-between border-t border-outline-variant/30 text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+            OCR Vision Ready
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 segments</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-0.5">
+          Confidence 98.4%
+          <span class="material-symbols-outlined text-[14px]">verified</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Mobile PDF Viewer Toolbar (Sticky Frosted Glass) -->
+<div class="sticky top-16 z-30 px-space-md py-1.5 bg-surface/90 backdrop-blur-md">
+<div class="flex items-center justify-between bg-surface-container-lowest rounded-xl px-2.5 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+<!-- Page Navigation Controls -->
+<div class="flex items-center gap-1">
+<button aria-label="Previous page" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors" id="prev-page-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="flex items-baseline px-2 font-label-md text-label-md">
+<span class="font-bold text-on-surface">14</span>
+<span class="text-on-surface-variant text-[11px] ml-1">/ 248</span>
+</div>
+<button aria-label="Next page" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center justify-center transition-colors" id="next-page-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Center Zoom Pill -->
+<div class="flex items-center bg-surface-container-low rounded-full px-2.5 py-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] mr-1 text-secondary">zoom_in</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">100%</span>
+</div>
+<!-- Action Icons -->
+<div class="flex items-center gap-1">
+<button aria-label="Search manuscript" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">search</span>
+</button>
+<button aria-label="Download original PDF" class="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive Dual-View Mode Switcher (Pill Clay Toggle) -->
+<div class="px-space-md mt-2">
+<div class="p-1 rounded-xl bg-surface-container flex items-center justify-between text-on-surface-variant font-label-md text-label-md shadow-inner">
+<button class="flex-1 py-1.5 rounded-lg font-semibold bg-surface-container-lowest text-primary shadow-[0_2px_6px_rgba(0,0,0,0.06)] flex items-center justify-center gap-1.5 transition-all" id="tab-pdf" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+        PDF Folio View
+      </button>
+<button class="flex-1 py-1.5 rounded-lg font-medium text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 transition-all" id="tab-extracted" type="button">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+        Extracted #2
+        <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+</div>
+</div>
+<!-- Classical Folio Scan Visual Card -->
+<div class="px-space-md mt-3">
+<div class="relative bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_8px_24px_-4px_rgba(38,51,45,0.06)] overflow-hidden">
+<!-- Decorative Folio Watermark & Vintage Background Texture -->
+<div class="flex items-center justify-between pb-3 border-b border-surface-container-high">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm font-semibold text-secondary">
+            FOLIO 14-RECTO
+          </span>
+<span class="font-label-sm text-label-sm text-outline">Bukhari MS #1184</span>
+</div>
+<div class="flex items-center gap-1 text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[15px]">center_focus_weak</span>
+          Segment Active
+        </div>
+</div>
+<!-- High-Resolution Manuscript Facsimile Mock / Text Pane -->
+<div class="relative mt-3 p-4 bg-surface-bright rounded-xl shadow-inner min-h-[190px] flex flex-col justify-between overflow-hidden">
+<!-- Archival Background Illustration Accent -->
+<div class="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-surface-variant/40 to-transparent pointer-events-none"></div>
+<!-- Upper Folio Excerpt -->
+<div class="text-right text-outline/70 font-headline-md text-[13px] leading-relaxed select-none" dir="rtl">
+          بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ • كِتَابُ بَدْءِ الْوَحْيِ
+        </div>
+<!-- Active Highlighted Bounding Box on Hadith 1 / Segment #2 -->
+<div class="relative my-2.5 p-3 rounded-lg bg-secondary-container/40 shadow-sm">
+<div class="flex items-center justify-between mb-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tracking-wide">
+<span class="material-symbols-outlined text-[13px]">crop_free</span>
+              Active Extraction · #2
+            </span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">Lines 6–11</span>
+</div>
+<p class="font-headline-md text-headline-sm text-primary text-right leading-loose tracking-wide pt-1" dir="rtl">
+            بَابُ كَيْفَ كَانَ بَدْءُ الْوَحْيِ إِلَى رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَقَوْلُ اللَّهِ تَعَالَى: ﴿إِنَّا أَوْحَيْنَا إِلَيْكَ كَمَا أَوْحَيْنَا إِلَىٰ نُوحٍ وَالنَّبِيِّينَ مِن بَعْدِهِ﴾
+          </p>
+</div>
+<!-- Lower Folio Context -->
+<div class="text-right text-outline/60 font-headline-md text-[12px] leading-normal select-none" dir="rtl">
+          حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ قَالَ: حَدَّثَنَا سُفْيَانُ...
+        </div>
+<!-- Floating Bounding Controls Overlay -->
+<div class="flex items-center justify-between pt-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tap segment to re-inspect</span>
+<div class="flex items-center gap-1">
+<button aria-label="Expand folio" class="px-2 py-1 rounded bg-surface-container text-secondary text-label-sm font-label-sm font-semibold flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">fullscreen</span>
+              Full Canvas
+            </button>
+</div>
+</div>
+</div>
+<!-- Quick Folio Thumbnail strip / Jump points -->
+<div class="mt-3 pt-2.5 flex items-center gap-2 overflow-x-auto">
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">Jump to:</span>
+<button class="shrink-0 px-2.5 py-1 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold shadow-xs" type="button">
+          Hadith #1 (Opening)
+        </button>
+<button class="shrink-0 px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm" type="button">
+          Hadith #2 (Al-Harith)
+        </button>
+<button class="shrink-0 px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm" type="button">
+          Hadith #3 (A'ishah r.a.)
+        </button>
+</div>
+</div>
+</div>
+<!-- Extraction Panel Card (Stacked Clay Surface) -->
+<div class="px-space-md mt-4">
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_12px_32px_-4px_rgba(20,92,69,0.08)] flex flex-col gap-3">
+<!-- Extraction Header & Validation Meta -->
+<div class="flex items-center justify-between pb-3 border-b border-surface-container">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-primary font-bold">Extraction Completed</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Source: Page 14 · Folio Scan A-02</span>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+            Sahih Matn
+          </span>
+</div>
+</div>
+<!-- Candidate Hadith Switcher / Stepper -->
+<div class="flex items-center justify-between bg-surface-container-low rounded-xl px-3 py-2">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-md bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">
+            2
+          </div>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Candidate Hadith #2 of 3</span>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Previous Candidate Hadith" class="w-7 h-7 rounded-md bg-surface-container text-on-surface-variant hover:text-primary flex items-center justify-center transition-colors" id="prev-candidate" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<span class="font-label-sm text-label-sm text-outline px-1">2 / 3</span>
+<button aria-label="Next Candidate Hadith" class="w-7 h-7 rounded-md bg-surface-container text-on-surface-variant hover:text-primary flex items-center justify-center transition-colors" id="next-candidate" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Arabic Matn Card (Preserved Diacritics · RTL) -->
+<div class="bg-surface-bright rounded-xl p-4 shadow-sm relative">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">translate</span>
+            Arabic Matn (Verified Diacritics)
+          </span>
+<div class="flex items-center gap-1">
+<button aria-label="Copy Matn" class="p-1 rounded text-on-surface-variant hover:text-primary" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+<button aria-label="Audio Recitation" class="p-1 rounded text-on-surface-variant hover:text-primary" type="button">
+<span class="material-symbols-outlined text-[16px]">volume_up</span>
+</button>
+</div>
+</div>
+<!-- Matn Text -->
+<div class="text-right text-on-surface font-headline-md text-headline-sm leading-loose tracking-wide select-text py-1" dir="rtl">
+          «إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى دُنْيَا يُصِيبُهَا أَوْ إِلَى امْرَأَةٍ يَنْكِحُهَا، فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ»
+        </div>
+<!-- Narrator Chain Chainlet / Sanad Preview Badge -->
+<div class="mt-3 pt-2.5 border-t border-surface-container-high flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm text-outline">Sanad: Al-Humaydi → Sufyan → Yahya b. Sa'id</span>
+<span class="font-label-sm text-label-sm font-semibold text-secondary">Isnad Hasan-Sahih</span>
+</div>
+</div>
+<!-- Bangla Translation Preview Card -->
+<div class="bg-surface-bright rounded-xl p-4 shadow-sm relative">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">spellcheck</span>
+            Bangla Translation (Verified)
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">
+            Tafseer AI v4.2
+          </span>
+</div>
+<!-- Bangla Matn Text -->
+<p class="font-body-md text-body-md text-on-surface leading-relaxed select-text">
+          “নিশ্চয়ই সমস্ত আমল নিয়তের ওপর নির্ভরশীল এবং প্রত্যেক ব্যক্তি তাই পাবে যা সে নিয়ত করেছে। সুতরাং যার হিজরত হবে দুনিয়া লাভের উদ্দেশ্যে কিংবা কোনো নারীকে বিবাহের উদ্দেশ্যে, তবে তার হিজরত সেই উদ্দেশ্যেই গণ্য হবে যার জন্য সে হিজরত করেছে।”
+        </p>
+<!-- Footnote / Commentary Note -->
+<div class="mt-3 p-2.5 rounded-lg bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px] shrink-0 mt-0.5">info</span>
+<span>ইমাম শাফিঈ (রহ.) বলেছেন: এই হাদিসটি ইসলামের এক-তৃতীয়াংশ ইলম ধারণ করে।</span>
+</div>
+</div>
+<!-- Scholar's Visual Archive Reference Card (Image Integration) -->
+<div class="relative rounded-xl overflow-hidden shadow-sm bg-surface-container-high">
+<div class="flex items-center gap-3 p-3">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-variant relative shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Close up archival scan of a gilded Islamic manuscript folio on aged parchment paper with golden illumination and fine Arabic calligraphy in Thuluth script with soft natural scholarly library lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKrzgoZus_oeAhxscF_-54U1KGcA8Tt4pxLD6TIYcVElLQuNM0IwZ_EZAsFXhVEV4_GVAYRzLqMpgHzYNk1XYhd0oyzdI4FdobL-JjrdkepxYAmdYoCRPEqk66Yx2rXgpyJcCJmvDUTHVMBlbS6SapL4YXGkWTQcjYuy9nAqquMm0c200AESe7aMcjL_VbmySY9osFi21AbR7xP24lLAa5u9teC-FGly6OmtABt8s"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Folio Reference Catalog</span>
+<span class="font-title-md text-body-md font-semibold text-on-surface truncate">Bukhari MS #1184 — Line Index</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Matched against Madinah King Fahd Complex archive</span>
+</div>
+</div>
+</div>
+<!-- Mobile Action Bar / Quick Actions -->
+<div class="pt-2 flex flex-col gap-2.5">
+<div class="grid grid-cols-3 gap-2">
+<button class="py-2.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs active:scale-95" type="button">
+<span class="material-symbols-outlined text-[17px] text-secondary">crop</span>
+            Select Text
+          </button>
+<button class="py-2.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs active:scale-95" type="button">
+<span class="material-symbols-outlined text-[17px] text-secondary">edit_note</span>
+            Edit Matn
+          </button>
+<button class="py-2.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs active:scale-95" type="button">
+<span class="material-symbols-outlined text-[17px] text-secondary">flaky</span>
+            Correct
+          </button>
+</div>
+<!-- Full-Width Tactile Clay Primary Action Button -->
+<button class="w-full py-3.5 px-4 rounded-xl bg-primary-container text-on-primary font-headline-sm text-title-md font-bold flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(20,92,69,0.32)] active:scale-[0.98] transition-transform" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary-fixed">library_add_check</span>
+<span>Create Master Hadith</span>
+<span class="material-symbols-outlined text-[18px] ml-1">arrow_forward</span>
+</button>
+<p class="text-center font-label-sm text-label-sm text-outline pt-0.5">
+          Will synchronize into Master Catalog with cross-language concordance
+        </p>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interactions for tab switching and candidate selection
+  const tabPdf = document.getElementById('tab-pdf');
+  const tabExtracted = document.getElementById('tab-extracted');
+  
+  if (tabPdf && tabExtracted) {
+    tabPdf.addEventListener('click', () => {
+      tabPdf.className = "flex-1 py-1.5 rounded-lg font-semibold bg-surface-container-lowest text-primary shadow-[0_2px_6px_rgba(0,0,0,0.06)] flex items-center justify-center gap-1.5 transition-all";
+      tabExtracted.className = "flex-1 py-1.5 rounded-lg font-medium text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 transition-all";
+    });
+
+    tabExtracted.addEventListener('click', () => {
+      tabExtracted.className = "flex-1 py-1.5 rounded-lg font-semibold bg-surface-container-lowest text-primary shadow-[0_2px_6px_rgba(0,0,0,0.06)] flex items-center justify-center gap-1.5 transition-all";
+      tabPdf.className = "flex-1 py-1.5 rounded-lg font-medium text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 transition-all";
+    });
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-bold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[56px] h-11 py-1 text-on-surface-variant hover:text-on-surface transition-all gap-0.5" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-sm text-label-sm">Dashboard</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] h-11 py-1 transition-all gap-0.5 text-primary font-bold" data-path="reading" href="#"><span class="material-symbols-outlined text-[22px]">picture_as_pdf</span><span class="font-label-sm text-label-sm">Reading</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-11 py-1 text-on-surface-variant hover:text-on-surface transition-all gap-0.5" data-path="master-hadith" href="#"><span class="material-symbols-outlined text-[22px]">menu_book</span><span class="font-label-sm text-label-sm">Master</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-11 py-1 text-on-surface-variant hover:text-on-surface transition-all gap-0.5" data-path="generate" href="#"><span class="material-symbols-outlined text-[22px]">auto_awesome</span><span class="font-label-sm text-label-sm">Generate</span></a><a class="flex flex-col items-center justify-center min-w-[56px] h-11 py-1 text-on-surface-variant hover:text-on-surface transition-all gap-0.5" data-path="packs-and-menu" href="#"><span class="material-symbols-outlined text-[22px]">layers</span><span class="font-label-sm text-label-sm">Packs</span></a></div></nav></body></html>

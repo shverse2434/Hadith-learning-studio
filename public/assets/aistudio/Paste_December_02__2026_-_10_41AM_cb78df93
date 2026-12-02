@@ -1,0 +1,1355 @@
+# HADITH LEARNING STUDIO
+# STEP 3 — MASTER HADITH INTELLIGENCE ENGINE & COMPLETE LEARNING PACK
+## AI-Powered Hadith Learning Resources, Selective Generation, Source-Grounded Research, Review Workflow, Interactive Learning and Google Gemini Integration
+
+---
+
+# PART 0 — CRITICAL PROJECT CONTINUATION INSTRUCTIONS
+
+You are continuing development of the existing application:
+
+**Hadith Learning Studio**
+
+This is STEP 3 of an ongoing product-development roadmap.
+
+**THIS IS AN UPGRADE TO THE EXISTING PROJECT, NOT A NEW APPLICATION.**
+
+Before making any changes, inspect the complete existing project.
+
+Review:
+
+- Existing application architecture and directory structure.
+- Existing React and TypeScript implementation.
+- Existing Dashboard and navigation.
+- Existing Glassmorphism + Claymorphism design system.
+- Existing authentication and user profiles.
+- Existing Firebase integration.
+- Existing PostgreSQL database and migrations.
+- Existing PDF Library and PDF Reading Workspace.
+- Existing Hadith Library and search functionality from Step 2.
+- Existing manual Hadith entry workflow.
+- Existing source and edition management.
+- Existing Master Hadith implementation.
+- Existing resource-generation components.
+- Existing learning-pack functionality.
+- Existing API routes and AI integrations.
+- Existing environment variables and configuration.
+
+Identify which features are complete, incomplete, or missing.
+
+Do not assume that a feature exists simply because it was requested in a previous development phase.
+
+Do not create duplicate implementations.
+
+Do not create:
+
+- A second application shell.
+- A second Master Hadith database.
+- A competing resource-generation system.
+- A second authentication system.
+- Duplicate learning-pack tables.
+- Unnecessary database services.
+- Fake AI-generated content.
+- Mock-only functionality presented as production-ready.
+
+Reuse and extend existing components, services, tables, routes, and design tokens.
+
+Preserve all functioning features from Steps 1 and 2.
+
+If an existing feature is incomplete, improve it incrementally.
+
+Before coding, provide a short architecture assessment and implementation plan. Then implement the upgrade.
+
+---
+
+# PART 1 — STEP 3 PRODUCT OBJECTIVE
+
+Build the central intelligence and learning engine of Hadith Learning Studio.
+
+The core philosophy remains:
+
+**ONE MASTER HADITH → TEN LEARNING RESOURCES → ONE COMPLETE LEARNING PACK.**
+
+The application must allow a user to:
+
+1. Select a Hadith from the Central Hadith Library.
+2. Open its existing Master Hadith workspace.
+3. Review its Arabic text, translations, references, and source occurrences.
+4. Select the learning resources they need.
+5. Generate those resources through the AI backend.
+6. Review, edit, approve, or regenerate individual resources.
+7. Save approved resources into a Learning Pack.
+8. Study the material through interactive learning interfaces.
+9. Track learning progress and revision activity.
+10. Export or share permitted learning materials.
+
+The user must be able to generate only the resources they select.
+
+Do not force users to generate all ten resources every time.
+
+The system must support both individual Hadith learning and structured multi-Hadith learning collections.
+
+---
+
+# PART 2 — THE TEN CORE LEARNING RESOURCES
+
+Preserve the following ten services exactly.
+
+Do not rename, remove, merge, or replace them with generic AI tools.
+
+## 01. FIQH NOTE — মাসআলা ও বিধান
+
+Generate a structured educational note explaining the legal and practical implications of the Hadith.
+
+Expected sections:
+
+- Main subject.
+- Relevant legal issue.
+- What the Hadith explicitly establishes.
+- Relevant conditions and qualifications.
+- Related Quranic evidence where verified.
+- Related Hadith evidence where verified.
+- Recognised scholarly positions where available.
+- Areas of agreement and disagreement.
+- Practical learning points.
+- References and source attribution.
+
+Important:
+
+Never present an AI-generated ruling as an independently established fatwa.
+
+Distinguish between:
+
+- Explicit wording of the Hadith.
+- Scholarly interpretation.
+- Juristic inference.
+- AI-generated educational explanation.
+
+If the evidence does not support a conclusion, state that the available evidence is insufficient.
+
+Do not invent a legal ruling or scholarly consensus.
+
+## 02. RAWI PROFILE — রাবির পরিচয়
+
+Generate a narrator information profile when reliable narrator information is available.
+
+Expected fields:
+
+- Narrator's Arabic name.
+- Commonly used name.
+- Known kunya or title where verified.
+- Generation or tabaqah where verified.
+- Relevant biographical information.
+- Known teachers.
+- Known students.
+- Scholarly evaluations.
+- Relevant narrator reliability information.
+- Source references.
+- Uncertainty or disagreement among biographical sources.
+
+Important:
+
+Do not infer a narrator's identity from an ambiguous name.
+
+Do not invent dates, teachers, students, reliability assessments, or biographical quotations.
+
+When the narrator cannot be confidently identified, clearly state that identification requires verification.
+
+## 03. VOCABULARY — কঠিন শব্দ
+
+Generate a useful vocabulary-learning resource.
+
+Include:
+
+- Arabic word.
+- Root letters where verified.
+- Word form.
+- Contextual meaning.
+- Bangla meaning.
+- English meaning where useful.
+- Grammatical explanation where appropriate.
+- Meaning within the Hadith context.
+- Example usage where verified or clearly labelled as an educational example.
+
+Preserve Arabic diacritics in the original Hadith.
+
+Do not treat every word as a separate vocabulary item. Prioritise genuinely difficult, important, or context-sensitive words.
+
+## 04. HADITH GRADING — সহীহ/যঈফ
+
+Generate a source-aware grading research summary.
+
+Include:
+
+- Existing grading information from the selected source.
+- Scholar or grading authority.
+- Exact source attribution.
+- Relevant grading terminology.
+- Relevant narrator-chain information where available.
+- Differences between grading authorities.
+- Notes on variant narrations.
+- Verification limitations.
+
+Important:
+
+Never independently declare a Hadith Sahih, Hasan, Da'if, or Mawdu solely because an AI model predicts that classification.
+
+Distinguish:
+
+1. Grading explicitly recorded in a source.
+2. Grading attributed to a named scholar.
+3. A grading reported by another reference work.
+4. An unresolved or disputed grading.
+5. An AI-generated preliminary observation requiring human verification.
+
+If no reliable grading source is available, display:
+
+"Insufficient verified sources for a reliable grading conclusion."
+
+## 05. SCHOLARLY VIEWS — মতভেদ ও দলিল
+
+Generate a structured presentation of relevant scholarly positions.
+
+Include:
+
+- Main scholarly question.
+- Recognised positions.
+- Scholars or schools associated with each position where verified.
+- Supporting evidence.
+- Interpretive reasoning.
+- Relevant differences in methodology.
+- Conditions and qualifications.
+- Source references.
+- Areas of agreement.
+- Areas of disagreement.
+
+Never invent scholarly quotations or attribute an opinion to a scholar without evidence.
+
+Clearly distinguish direct quotations from paraphrased explanations.
+
+Do not manufacture disagreement where reliable evidence does not establish one.
+
+## 06. Q&A BANK — প্রশ্নোত্তর
+
+Generate a structured question-and-answer collection.
+
+Include different levels:
+
+- Basic understanding.
+- Text comprehension.
+- Vocabulary understanding.
+- Context and explanation.
+- Source and reference questions.
+- Analytical questions.
+- Advanced research questions.
+
+Each answer should include:
+
+- Clear answer.
+- Explanation.
+- Relevant Hadith reference.
+- Supporting source where available.
+- Confidence or verification status where appropriate.
+
+Support Arabic and Bangla.
+
+Allow users to choose the number and difficulty of questions.
+
+## 07. MCQ BANK — বহুনির্বাচনী
+
+Generate multiple-choice questions with:
+
+- Question.
+- Four answer options by default.
+- Correct answer.
+- Explanation.
+- Supporting Hadith reference.
+- Difficulty level.
+- Learning category.
+
+Support:
+
+- Beginner.
+- Intermediate.
+- Advanced.
+
+Include an option for teachers to customise the number of questions.
+
+Important:
+
+- Only one correct answer unless explicitly configured otherwise.
+- Distractors must be plausible but not misleading.
+- Do not introduce facts unsupported by the Hadith or its verified supporting sources.
+- Store the answer key securely when the quiz is assigned to learners.
+- Do not expose answers prematurely during assessment.
+
+## 08. FLASHCARDS — মুখস্থ অনুশীলন
+
+Generate revision cards for:
+
+- Arabic vocabulary.
+- Important Hadith phrases.
+- Key meanings.
+- Narrator information where verified.
+- Important learning points.
+- Source references.
+- Question-and-answer revision.
+
+Each card should contain:
+
+- Front content.
+- Back content.
+- Category.
+- Difficulty.
+- Source reference where applicable.
+
+Provide interactive study controls:
+
+- Reveal answer.
+- Know it.
+- Need revision.
+- Mark for review.
+- Next card.
+- Previous card.
+
+Prepare the architecture for spaced-repetition scheduling.
+
+Do not pretend that a learner has mastered a card without recording an actual study interaction.
+
+## 09. VISUAL NOTE — চিত্রভিত্তিক নোট
+
+Create educational visual learning materials based on the Hadith.
+
+Possible formats:
+
+- Concept maps.
+- Flow diagrams.
+- Relationship diagrams.
+- Step-by-step explanations.
+- Comparison charts.
+- Thematic summaries.
+- Learning infographics.
+
+The system must distinguish:
+
+- Source-supported information.
+- Educational interpretation.
+- AI-generated visual arrangement.
+
+Important:
+
+Never place Quranic verses, Hadith quotations, Arabic text, or scholarly quotations into generated visuals without verifying the exact wording against the approved source text.
+
+Preserve Arabic script and Bangla text accurately.
+
+For complex diagrams, use structured data and editable visual components where practical.
+
+Do not rely on an image-generation model to reproduce precise Arabic or Bangla textual content.
+
+## 10. AUDIO REVISION — শ্রবণভিত্তিক পুনরাবৃত্তি
+
+Create an audio-based learning experience.
+
+Possible content:
+
+- Hadith recitation when an authorised recording is available.
+- Bangla vocabulary revision.
+- Question-and-answer audio.
+- Short educational summaries.
+- Flashcard audio prompts.
+- Revision sessions.
+
+Support:
+
+- Play and pause.
+- Playback speed.
+- Progress indicator.
+- Repeat.
+- Audio section navigation.
+- Download where permitted.
+- Text transcript.
+
+Important:
+
+Do not fabricate a recitation recording or claim that synthetic speech is an authentic recording of a Hadith narrator or scholar.
+
+Clearly distinguish:
+
+- Authentic source recording.
+- Licensed human narration.
+- AI-generated synthetic narration.
+
+Use an appropriate speech service and verify its licensing, language support, and access configuration before enabling it.
+
+---
+
+# PART 3 — MASTER HADITH WORKSPACE UPGRADE
+
+Extend the existing Master Hadith Workspace.
+
+Do not create a new competing workspace.
+
+The workspace should become the central place where a learner reviews a Hadith and manages its learning resources.
+
+## Master Hadith information area
+
+Display:
+
+- Arabic original text.
+- Bangla translation.
+- Additional translations when available.
+- Collection.
+- Book.
+- Chapter.
+- Hadith reference number.
+- Edition information.
+- Source occurrences.
+- Narrator information when verified.
+- Grading information when sourced.
+- Verification status.
+- User notes.
+
+Preserve original source text and edition-specific variants.
+
+## Learning resource dashboard
+
+Display all ten resources as separate cards or sections.
+
+Each resource should show its real status:
+
+- Not generated.
+- Generation queued.
+- Generating.
+- Generated.
+- Needs review.
+- Approved.
+- Rejected.
+- Failed.
+- Archived.
+
+Do not show a generated status until the backend confirms that generation and persistence have succeeded.
+
+## Selective generation controls
+
+Allow the user to select one or more resources.
+
+Include:
+
+- Generate selected resources.
+- Generate all resources.
+- Regenerate selected resource.
+- Generate missing resources.
+- Cancel a pending generation where technically safe.
+- Review generated resources.
+- Save approved resources.
+
+Display the selected resource count and estimated processing information only when based on actual backend data.
+
+---
+
+# PART 4 — AI GENERATION ARCHITECTURE
+
+Use Google Gemini through a secure server-side integration.
+
+The application is already being developed through Google AI Studio. Continue using the existing project configuration and provider integrations.
+
+Do not expose Gemini API keys in frontend code.
+
+Do not call privileged AI endpoints directly from the browser.
+
+Inspect the current AI integration before adding a new one.
+
+## AI service architecture
+
+Create or extend a modular backend generation service.
+
+Suggested logical modules:
+
+- HadithContextService
+- SourceRetrievalService
+- EvidenceValidationService
+- ResourcePromptService
+- GeminiGenerationService
+- ResourceValidationService
+- ResourcePersistenceService
+- LearningPackService
+- ResourceReviewService
+
+Reuse the existing backend structure if equivalent modules already exist.
+
+## Generation process
+
+For each selected resource:
+
+1. Authenticate the user.
+2. Verify permissions and ownership.
+3. Load the canonical Master Hadith.
+4. Load relevant source occurrences.
+5. Load available translations and verified metadata.
+6. Retrieve relevant approved source material.
+7. Construct a resource-specific prompt.
+8. Send the request to the configured Gemini backend.
+9. Validate the returned structure.
+10. Validate required source attribution.
+11. Flag unsupported or uncertain claims.
+12. Save the generated resource and its provenance.
+13. Update its actual generation status.
+14. Make it available for review.
+
+Use asynchronous processing for long-running tasks where appropriate.
+
+Avoid blocking the browser while multiple resources are being generated.
+
+## Resource-specific prompting
+
+Do not use one generic prompt for all ten resources.
+
+Each resource needs its own carefully structured instruction template.
+
+Each template must specify:
+
+- Purpose.
+- Intended audience.
+- Language.
+- Required sections.
+- Evidence requirements.
+- Source attribution rules.
+- Output structure.
+- Forbidden unsupported claims.
+- Review requirements.
+
+Support language selection:
+
+- Arabic.
+- Bangla.
+- Arabic + Bangla.
+- English where enabled.
+
+The user must be able to choose the output language before generation.
+
+## Evidence-grounded generation
+
+The AI must use the actual Master Hadith record and available verified source material.
+
+Do not let the model invent supporting evidence.
+
+Use source retrieval and evidence references whenever available.
+
+Every significant factual claim should be traceable to its supporting source or clearly labelled as an educational explanation.
+
+If a required source is unavailable, the model must say so.
+
+Use the following fallback statement where appropriate:
+
+"Insufficient verified sources."
+
+Do not convert uncertainty into false confidence.
+
+---
+
+# PART 5 — STRUCTURED AI OUTPUT AND VALIDATION
+
+Do not rely on free-form text alone.
+
+Use structured JSON output with server-side schema validation.
+
+Define a separate typed schema for each of the ten resources.
+
+A generated resource should contain, where applicable:
+
+- resource_id
+- hadith_id
+- resource_type
+- language
+- title
+- content
+- structured_sections
+- source_references
+- evidence_items
+- uncertainty_notes
+- generation_status
+- model_provider
+- model_identifier
+- prompt_version
+- generation_version
+- created_at
+- updated_at
+
+Use Zod or the existing schema-validation system.
+
+Validate:
+
+- Required fields.
+- Data types.
+- Allowed resource types.
+- Language values.
+- Source reference formats.
+- Hadith ownership and relationships.
+- Maximum content size.
+- Valid status transitions.
+
+Reject malformed AI output.
+
+If structured generation fails:
+
+1. Record the failure.
+2. Preserve the original Master Hadith.
+3. Do not save invalid content as approved.
+4. Allow a controlled retry.
+5. Show a useful error to the user.
+
+Never silently replace a previous approved resource with a failed or unreviewed generation.
+
+---
+
+# PART 6 — SOURCE PROVENANCE AND ISLAMIC RESEARCH SAFEGUARDS
+
+This section is mandatory.
+
+Hadith Learning Studio is an Islamic educational and research platform.
+
+Its credibility depends on source accuracy.
+
+Every generated resource must preserve provenance.
+
+## Source attribution
+
+Store:
+
+- Source ID.
+- Source occurrence ID where relevant.
+- Collection.
+- Book and chapter.
+- Edition.
+- Hadith number.
+- Page or volume when available.
+- Scholar or authority where relevant.
+- Source verification status.
+
+## Evidence classification
+
+Introduce a consistent evidence classification system:
+
+1. Primary source text.
+2. Verified translation.
+3. Verified scholarly reference.
+4. Attributed scholarly opinion.
+5. Reviewer-verified explanation.
+6. AI-generated educational interpretation.
+7. Unverified or insufficient evidence.
+
+Do not present all seven categories as equally authoritative.
+
+## Non-negotiable safeguards
+
+Never:
+
+- Invent a Hadith.
+- Invent a reference number.
+- Invent a narrator identity.
+- Invent a grading.
+- Invent a scholarly quotation.
+- Invent a consensus.
+- Present an unsupported fiqh ruling.
+- Merge variant narrations without review.
+- Rewrite original Arabic source text.
+- Hide disagreements between scholarly authorities.
+- Treat AI output as a fatwa.
+
+AI output is an educational aid and must not replace qualified Islamic scholarship.
+
+Provide a visible review and verification status.
+
+---
+
+# PART 7 — RESOURCE REVIEW AND APPROVAL WORKFLOW
+
+Build a proper review system.
+
+Users should be able to inspect and edit generated resources before treating them as approved learning material.
+
+## Review interface
+
+For every generated resource, provide:
+
+- Resource title.
+- Language.
+- Generation timestamp.
+- Source references.
+- Evidence notes.
+- Generated content.
+- Edit action.
+- Regenerate action.
+- Approve action.
+- Reject action.
+- Archive action.
+- Revision history.
+
+## Status workflow
+
+Support a controlled state transition:
+
+Draft → Generated → Needs Review → Approved
+
+Alternative states:
+
+- Rejected.
+- Failed.
+- Archived.
+- Superseded.
+
+Do not allow a normal learner to approve centrally published scholarly material on behalf of the platform.
+
+Differentiate:
+
+- Personal approval.
+- Teacher approval.
+- Institutional approval.
+- Central editorial approval.
+
+Use permissions already present in the application where possible.
+
+## Version history
+
+Whenever a resource is edited or regenerated:
+
+- Preserve the previous version.
+- Record who made the change.
+- Record when it happened.
+- Record the generation prompt version.
+- Record the model identifier.
+- Preserve source references.
+- Allow authorised users to inspect earlier versions.
+
+Never silently overwrite approved material.
+
+---
+
+# PART 8 — COMPLETE LEARNING PACK BUILDER
+
+Extend the existing Learning Pack system.
+
+A Learning Pack should be a structured collection of selected resources connected to one or more Master Hadith records.
+
+## Learning Pack creation
+
+Allow users to:
+
+- Create a new pack.
+- Enter a title.
+- Add a description.
+- Choose Arabic, Bangla, or bilingual presentation.
+- Add one or more Master Hadith records.
+- Select resources for each Hadith.
+- Reorder Hadith records.
+- Reorder resources.
+- Add personal notes.
+- Save as draft.
+- Publish privately or share according to permissions.
+
+## Suggested pack types
+
+- Individual Hadith Study.
+- Daily Hadith Learning.
+- Weekly Revision.
+- Thematic Hadith Study.
+- Classroom Lesson.
+- Research Collection.
+- Examination Preparation.
+- Memorisation Pack.
+
+These are pack categories, not separate learning systems.
+
+## Pack structure
+
+A pack should support:
+
+1. Cover and introduction.
+2. Learning objectives.
+3. Hadith records.
+4. Selected learning resources.
+5. Questions and quizzes.
+6. Flashcards.
+7. Visual notes.
+8. Audio revision.
+9. Personal notes.
+10. References and bibliography.
+
+Do not include a resource merely because it was requested.
+
+Only include resources that were actually generated and saved.
+
+---
+
+# PART 9 — INTERACTIVE LEARNING ENVIRONMENT
+
+Build a user-friendly learning environment using the generated resources.
+
+Extend the existing product UI.
+
+## A. Reading mode
+
+Provide:
+
+- Clean reading layout.
+- Arabic RTL display.
+- Bangla LTR display.
+- Adjustable text size.
+- Section navigation.
+- Highlighting where supported.
+- Bookmarks.
+- Personal notes.
+- Source-reference visibility.
+
+## B. Q&A practice
+
+Allow learners to:
+
+- Reveal answers.
+- Navigate questions.
+- Mark difficult questions.
+- Retry incorrect answers.
+- Track actual attempts.
+- Review explanations.
+
+## C. MCQ quiz engine
+
+Implement:
+
+- Start quiz.
+- Question navigation.
+- Answer selection.
+- Submit.
+- Score calculation.
+- Correct answer review.
+- Explanation.
+- Retry.
+- Attempt history.
+
+Store attempts on the backend.
+
+Calculate results using server-validated answer keys.
+
+Do not expose correct answers before the appropriate stage of an assessment.
+
+## D. Flashcard study
+
+Implement:
+
+- Card flip or reveal.
+- Know it.
+- Need revision.
+- Mark for review.
+- Study session.
+- Progress tracking.
+- Revision history.
+
+Prepare for spaced repetition.
+
+## E. Visual learning
+
+Display visual notes and diagrams in a readable workspace.
+
+Where possible, use editable structured diagrams rather than flattened images.
+
+## F. Audio revision
+
+Provide the audio player, transcript, and revision navigation.
+
+Respect the source and licence of recordings.
+
+---
+
+# PART 10 — LEARNING PROGRESS AND ANALYTICS
+
+Create meaningful learning analytics.
+
+Do not generate fake progress values.
+
+Track actual user activity.
+
+Suggested metrics:
+
+- Hadith records studied.
+- Learning packs completed.
+- Resources reviewed.
+- Quiz attempts.
+- Quiz performance.
+- Flashcards reviewed.
+- Revision sessions.
+- Bookmarks.
+- Learning streaks where actual date records support them.
+
+## Student dashboard
+
+Extend the existing Dashboard with:
+
+- Continue Learning.
+- Recent Learning Packs.
+- Study Progress.
+- Revision Due.
+- Quiz History.
+- Saved Hadith.
+- Bookmarked Resources.
+
+## Teacher dashboard
+
+For authorised teachers:
+
+- Assigned learning packs.
+- Class progress.
+- Student participation.
+- Quiz results.
+- Commonly missed questions.
+- Assignment completion.
+
+## Institutional analytics
+
+For institution administrators:
+
+- Institution learning activity.
+- Assigned packs.
+- Aggregate performance.
+- Resource usage.
+- Membership-based access.
+
+Protect student privacy.
+
+Do not expose individual learner information to unauthorised users.
+
+Use aggregated statistics only where appropriate.
+
+---
+
+# PART 11 — DATABASE DESIGN AND DATA INTEGRITY
+
+Inspect the existing PostgreSQL schema before adding tables.
+
+Reuse existing structures whenever possible.
+
+Do not duplicate the existing Master Hadith, generated resources, or learning-pack tables.
+
+Extend the schema through version-controlled migrations.
+
+Potential entities to add or extend:
+
+- resource_generation_jobs
+- resource_generation_attempts
+- resource_versions
+- resource_evidence
+- resource_source_links
+- resource_reviews
+- resource_prompt_versions
+- learning_pack_items
+- learning_pack_hadith
+- learning_assignments
+- quiz_attempts
+- quiz_answers
+- flashcard_progress
+- learning_activity_events
+- bookmarks
+- personal_notes
+- audio_assets
+- visual_assets
+
+These are proposed logical entities. Adapt them to the existing schema.
+
+## Important relational rules
+
+- Every resource must reference a valid Master Hadith.
+- Every learning-pack item must reference a valid pack.
+- Every resource relationship must preserve its Hadith identity.
+- Every source link must reference a valid source record or occurrence.
+- Every review must reference a valid user and resource version.
+- Every quiz attempt must belong to an authorised user and quiz.
+- Every learning activity must have an appropriate owner.
+- Tenant-owned resources must respect tenant boundaries.
+- Central verified source records must not be modified by ordinary learners.
+
+Use:
+
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Transactions.
+- Appropriate indexes.
+- Controlled deletion.
+- Version history.
+
+Use idempotency keys for generation requests to prevent accidental duplicate jobs.
+
+Use background jobs for long-running generation tasks.
+
+---
+
+# PART 12 — GEMINI COST, PERFORMANCE AND RELIABILITY
+
+A SaaS platform must manage AI usage carefully.
+
+## Generation controls
+
+Implement:
+
+- Selective generation.
+- Per-user request limits.
+- Per-tenant usage limits where appropriate.
+- Generation job tracking.
+- Retry policies.
+- Request timeouts.
+- Error handling.
+- Token or usage tracking where available.
+- Configurable model selection.
+- Configurable generation limits.
+
+## Cost management
+
+Store actual provider usage data when available.
+
+Show estimated cost only if the estimate is based on a documented calculation.
+
+Do not display fabricated AI costs or guaranteed processing times.
+
+Provide administrator controls for:
+
+- Model configuration.
+- Generation limits.
+- Provider configuration.
+- Usage monitoring.
+- Failed generation monitoring.
+
+Do not allow ordinary users to change privileged AI provider settings.
+
+## Caching
+
+Where appropriate:
+
+- Reuse identical approved resource versions.
+- Cache source retrieval.
+- Avoid unnecessary duplicate requests.
+- Respect user ownership and privacy.
+- Never reuse private user-generated material across tenants without permission.
+
+---
+
+# PART 13 — USER INTERFACE AND DESIGN REQUIREMENTS
+
+Continue the existing professional Glassmorphism + Claymorphism design.
+
+Do not redesign the entire application.
+
+Preserve:
+
+- Existing colours.
+- Existing typography.
+- Existing layout.
+- Existing navigation.
+- Existing spacing.
+- Existing component patterns.
+- Existing responsive behaviour.
+
+New interfaces should feel like natural extensions of the existing product.
+
+## New or extended interfaces
+
+1. Master Hadith Learning Workspace.
+2. Selective Resource Generator.
+3. Generation Progress Panel.
+4. Generated Resource Reader.
+5. Resource Review and Editor.
+6. Learning Pack Builder.
+7. Interactive Q&A Practice.
+8. MCQ Quiz Workspace.
+9. Flashcard Study Workspace.
+10. Visual Note Viewer.
+11. Audio Revision Player.
+12. Learning Progress Dashboard.
+
+## Arabic and Bangla UX
+
+Arabic must display correctly in RTL.
+
+Bangla must display correctly in LTR.
+
+Use appropriate font fallbacks and text-direction handling.
+
+Do not mix Arabic and Bangla directionality incorrectly within the same content block.
+
+Support desktop, tablet, and mobile.
+
+Include:
+
+- Loading states.
+- Empty states.
+- Error states.
+- Permission states.
+- Generation failure states.
+- Retry actions.
+- Success confirmations.
+
+Do not present an action as successful until the backend confirms it.
+
+---
+
+# PART 14 — SECURITY AND PRIVACY
+
+Implement server-side controls.
+
+Requirements:
+
+- Verify Firebase ID tokens.
+- Verify user permissions.
+- Verify tenant ownership.
+- Validate all generation requests.
+- Protect AI provider credentials.
+- Use secure backend APIs.
+- Apply rate limiting.
+- Validate AI-generated output.
+- Protect private notes and documents.
+- Restrict teacher and institution data access.
+- Audit privileged actions.
+- Secure audio and document assets.
+- Avoid exposing answer keys before assessment submission.
+
+Do not rely on frontend visibility controls as security.
+
+Do not allow users to manipulate resource ownership by changing browser request parameters.
+
+Do not expose another tenant's learning materials, notes, assignments, or analytics.
+
+---
+
+# PART 15 — TESTING AND QUALITY ASSURANCE
+
+Test the full end-to-end learning workflow.
+
+## Essential user journey 1 — Central library
+
+Central Hadith Library → Search → Open Hadith → Master Hadith → Select Resources → Generate → Review → Approve → Learning Pack → Study.
+
+## Essential user journey 2 — Manual entry
+
+Manual Hadith Entry → Save Draft → Link Source → Master Hadith → Generate Selected Resources → Review → Learning Pack.
+
+## Essential user journey 3 — PDF extraction
+
+PDF Library → PDF Reader → Extract Hadith → Review Extracted Text → Link or Create Master Hadith → Generate Selected Resources → Learning Pack.
+
+## Essential user journey 4 — Teacher workflow
+
+Teacher → Select Hadith → Build Learning Pack → Assign to Students → Monitor Actual Progress → Review Quiz Results.
+
+## Essential user journey 5 — Student revision
+
+Student → Open Assigned Pack → Read Hadith → Study Vocabulary → Complete Quiz → Review Flashcards → Listen to Audio → Track Progress.
+
+## Test the following
+
+- All ten resource types.
+- Selective generation.
+- Multiple-resource generation.
+- Arabic output.
+- Bangla output.
+- Bilingual output.
+- Structured JSON validation.
+- Source attribution.
+- Insufficient-evidence handling.
+- Generation failures.
+- Retry behaviour.
+- Duplicate request protection.
+- Resource versioning.
+- Review permissions.
+- Learning-pack persistence.
+- Quiz scoring.
+- Flashcard progress.
+- Audio access.
+- Tenant isolation.
+- Mobile responsiveness.
+- Existing Step 1 and Step 2 functionality.
+
+Do not claim a test passed unless it was actually executed.
+
+---
+
+# PART 16 — IMPLEMENTATION ORDER
+
+Implement Step 3 incrementally.
+
+## PHASE A — PROJECT INSPECTION
+
+1. Inspect existing Step 1 and Step 2 implementations.
+2. Identify the current Master Hadith architecture.
+3. Inspect existing resource-generation functionality.
+4. Inspect database tables and relationships.
+5. Inspect Gemini integration.
+6. Identify reusable components.
+7. Prepare an implementation plan.
+
+## PHASE B — GENERATION ENGINE
+
+1. Create or extend the generation service.
+2. Implement resource-specific prompt templates.
+3. Implement structured output schemas.
+4. Implement server-side Gemini integration.
+5. Implement evidence retrieval.
+6. Implement output validation.
+7. Implement generation-job tracking.
+8. Implement failure and retry handling.
+
+## PHASE C — TEN RESOURCE GENERATORS
+
+Implement the ten resource types individually.
+
+Ensure each resource has:
+
+- Its own prompt.
+- Its own output schema.
+- Its own validation.
+- Its own review requirements.
+- Its own source attribution.
+
+## PHASE D — REVIEW AND VERSION CONTROL
+
+1. Build resource review.
+2. Implement editing.
+3. Implement approval.
+4. Implement rejection.
+5. Implement regeneration.
+6. Implement version history.
+7. Preserve source provenance.
+
+## PHASE E — LEARNING PACK BUILDER
+
+1. Extend the existing Learning Pack system.
+2. Add multiple Hadith records.
+3. Add selected resource management.
+4. Add ordering and organisation.
+5. Add saving and publishing.
+6. Add sharing permissions.
+
+## PHASE F — INTERACTIVE LEARNING
+
+1. Build Q&A practice.
+2. Build MCQ assessment.
+3. Build flashcard study.
+4. Build visual-note viewing.
+5. Build audio revision.
+6. Record actual learning interactions.
+
+## PHASE G — ANALYTICS AND QUALITY
+
+1. Add student progress.
+2. Add teacher assignment features.
+3. Add authorised institutional analytics.
+4. Add usage tracking.
+5. Optimise generation costs.
+6. Test security and tenant isolation.
+7. Test all existing user journeys.
+
+---
+
+# PART 17 — ACCEPTANCE CRITERIA
+
+Do not declare Step 3 complete until the following are satisfied:
+
+1. Existing Steps 1 and 2 still work.
+2. Existing Master Hadith architecture is preserved.
+3. All ten resource types are available.
+4. Users can select resources individually.
+5. Generation uses the actual Master Hadith context.
+6. Gemini is called through the secure backend.
+7. AI output is validated before persistence.
+8. Every resource preserves source provenance.
+9. Unsupported claims are flagged.
+10. Insufficient evidence is handled honestly.
+11. Hadith grading is not invented by AI.
+12. Narrator identities are not guessed.
+13. Scholarly quotations are not fabricated.
+14. Users can edit generated resources.
+15. Resource approval is permission-controlled.
+16. Resource versions are preserved.
+17. Learning Packs can contain multiple Hadith records.
+18. Only actually generated resources appear in a pack.
+19. Q&A practice works.
+20. MCQ assessment works.
+21. Flashcard interactions are recorded.
+22. Visual notes are readable and source-aware.
+23. Audio revision has working playback where configured.
+24. Student progress reflects actual activity.
+25. Teacher assignments respect permissions.
+26. Tenant isolation is enforced.
+27. AI credentials remain server-side.
+28. Generation failures are recoverable.
+29. Arabic RTL and Bangla LTR work correctly.
+30. No fake statistics, fake source citations, or mock success states are presented as real.
+
+---
+
+# PART 18 — FINAL DEVELOPMENT RULES
+
+Work as a senior full-stack SaaS engineer, AI application architect, and responsible Hadith educational researcher.
+
+Prioritise:
+
+1. Islamic research integrity.
+2. Source traceability.
+3. Database integrity.
+4. Security.
+5. Correct AI architecture.
+6. Maintainability.
+7. Excellent learning UX.
+8. Performance.
+9. Cost control.
+10. Long-term scalability.
+
+Do not build a generic chatbot and call it a Hadith learning system.
+
+Do not generate unverified religious rulings.
+
+Do not invent scholarly evidence.
+
+Do not use fake data to demonstrate successful generation.
+
+Do not expose AI API credentials.
+
+Do not destroy existing features to implement new ones.
+
+If a service requires an API key, external provider, licence, or configuration that is not available:
+
+- Build the correct integration interface.
+- Show a clear configuration-required state.
+- Record the dependency.
+- Continue implementing independent functionality.
+- Never pretend that the integration is connected.
+
+Before finishing, provide a development report containing:
+
+- What was already present.
+- What was reused.
+- What was added.
+- What database migrations were applied.
+- What API endpoints were created or extended.
+- What Gemini integrations were implemented.
+- What tests were actually executed.
+- What tests passed or failed.
+- What external credentials or services remain necessary.
+- Any known limitations or unresolved issues.
+
+---
+
+# FINAL EXPECTED RESULT
+
+After Step 3, Hadith Learning Studio should become a genuine AI-assisted Hadith learning platform.
+
+A user should be able to:
+
+**Find a Hadith → Review its sources → Open Master Hadith → Select learning resources → Generate with Gemini → Review and approve → Build a Learning Pack → Study interactively → Track learning progress.**
+
+The ten original learning resources must remain the foundation of the platform.
+
+The AI must assist learning and research without pretending to replace verified Hadith scholarship.
+
+The final product must feel like one coherent SaaS application, extending the existing Step 1 and Step 2 architecture.
+
+**MOST IMPORTANT FINAL INSTRUCTION:**
+
+Inspect the existing project first. Preserve all working features. Extend the existing Master Hadith and Learning Pack architecture. Implement Step 3 incrementally. Use secure server-side Gemini integration. Enforce source provenance and Islamic research safeguards. Test the complete learning journey before declaring the upgrade complete.

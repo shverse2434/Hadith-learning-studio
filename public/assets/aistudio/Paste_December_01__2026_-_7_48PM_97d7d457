@@ -1,0 +1,1273 @@
+HADITH LEARNING STUDIO
+
+STEP 2 — FULL-STACK SAAS UPGRADE
+
+Central Hadith Library, Advanced Arabic + Bangla Search, Manual Hadith Entry, Source & Edition Management, Seven Hadith Collections, Firebase Backend and Database Integrity
+
+---
+
+PART 0 — CRITICAL PROJECT CONTINUATION INSTRUCTIONS
+
+You are continuing development of an existing application named Hadith Learning Studio.
+
+THIS IS AN UPGRADE TO THE EXISTING PROJECT.
+
+Do not create a new application from scratch.
+
+Do not replace the existing architecture unnecessarily.
+
+Do not remove, redesign, rename, or break previously implemented functionality.
+
+Before writing code, inspect the complete existing project, including:
+
+- Project directory structure.
+- Existing React components.
+- TypeScript interfaces and types.
+- Existing routes and navigation.
+- Existing styling and design tokens.
+- Existing Glassmorphism + Claymorphism design system.
+- Existing Dashboard.
+- Existing PDF Reading Workspace.
+- Existing Master Hadith Workspace.
+- Existing selective resource-generation interface.
+- Existing backend and database integrations.
+- Existing authentication.
+- Existing environment variables and configuration.
+- Existing reusable components.
+
+Identify what is already implemented, what is partially implemented, and what is missing.
+
+Preserve working functionality and reuse existing components.
+
+If an existing feature already works, extend it instead of building a competing implementation.
+
+Do not generate a second sidebar, second application shell, duplicate Master Hadith system, duplicate authentication flow, or competing database schema.
+
+The goal is to integrate Step 2 smoothly into the existing product.
+
+PRODUCT ARCHITECTURE
+
+Hadith Learning Studio is a SaaS platform for:
+
+- Islamic students.
+- Hadith teachers.
+- Islamic researchers.
+- Islamic educational institutions.
+
+Core product philosophy:
+
+ONE MASTER HADITH → TEN LEARNING RESOURCES → ONE COMPLETE LEARNING PACK.
+
+Existing source entry methods:
+
+1. Upload personal Hadith PDF.
+2. Search the central Hadith library.
+3. Add a Hadith manually.
+
+The ten existing learning resources must remain unchanged:
+
+1. Fiqh Note — মাসআলা ও বিধান
+2. Rawi Profile — রাবির পরিচয়
+3. Vocabulary — কঠিন শব্দ
+4. Hadith Grading — সহীহ/যঈফ
+5. Scholarly Views — মতভেদ ও দলিল
+6. Q&A Bank — প্রশ্নোত্তর
+7. MCQ Bank — বহুনির্বাচনী
+8. Flashcards — মুখস্থ অনুশীলন
+9. Visual Note — চিত্রভিত্তিক নোট
+10. Audio Revision — শ্রবণভিত্তিক পুনরাবৃত্তি
+
+Users selectively generate resources.
+
+Do not turn the product into a generic Islamic chatbot or unrestricted fatwa-generation system.
+
+---
+
+PART 1 — STEP 2 DEVELOPMENT OBJECTIVE
+
+Build the second major product milestone:
+
+1. Central Hadith Library.
+2. Advanced Arabic and Bangla Hadith Search.
+3. Collection and Book Browsing.
+4. Manual Hadith Entry.
+5. Source and Edition Management.
+6. Hadith Occurrence and Cross-Reference Management.
+7. Seven Collection Catalogue.
+8. Firebase Authentication and supporting Firebase services.
+9. PostgreSQL relational database architecture.
+10. SaaS multi-tenancy and data integrity.
+11. Secure backend APIs.
+12. Background import and indexing architecture.
+
+All new features must integrate with the existing Master Hadith architecture.
+
+The central Hadith library must become a reliable structured source of Hadith records, not simply a list of uploaded documents.
+
+---
+
+PART 2 — BACKEND ARCHITECTURE AND TECHNOLOGY DECISIONS
+
+Use a professional, maintainable, production-oriented architecture.
+
+Preferred stack:
+
+FRONTEND:
+
+- Existing React application.
+- TypeScript.
+- Existing Tailwind CSS configuration.
+- Existing component system.
+- Existing routing solution.
+
+BACKEND:
+
+- Node.js.
+- TypeScript.
+- Server-side API layer.
+- Modular service architecture.
+- Schema validation using Zod or an equivalent library.
+
+DATABASE:
+
+- PostgreSQL.
+- Firebase SQL Connect where appropriate.
+- Google Cloud SQL for PostgreSQL.
+
+AUTHENTICATION:
+
+- Firebase Authentication.
+- Email and password.
+- Google sign-in.
+- Email verification.
+- Server-side Firebase ID token verification.
+
+FILE STORAGE:
+
+- Cloud Storage for Firebase or Google Cloud Storage.
+- Private storage for personal PDFs and imported source files.
+- Server-controlled access to restricted documents.
+
+SECURITY:
+
+- Firebase App Check where applicable.
+- Server-side role and tenant permission checks.
+- Google Cloud IAM.
+- Environment-variable and secret management.
+- Audit logs.
+
+BACKGROUND PROCESSING:
+
+- Cloud Tasks or Pub/Sub where appropriate.
+- Cloud Run worker services.
+- Import jobs.
+- Search indexing jobs.
+- Large source ingestion jobs.
+
+IMPORTANT ARCHITECTURAL DECISION:
+
+PostgreSQL must be the canonical relational source of truth for the Hadith library and SaaS business data.
+
+Do not duplicate canonical Hadith records in Firestore and PostgreSQL.
+
+Use Firebase Authentication for identity and PostgreSQL for relational data.
+
+If Firebase SQL Connect is used, use its schema and generated typed SDKs consistently. Otherwise use a secure server-side PostgreSQL data-access layer.
+
+Do not implement two competing database-access systems for the same tables.
+
+Firestore is optional and must not become a second source of truth for Hadith records.
+
+Before selecting a database-access strategy, inspect the existing implementation and document the final decision.
+
+---
+
+PART 3 — SAAS MULTI-TENANT ARCHITECTURE
+
+The application must support:
+
+1. Individual users.
+2. Teachers.
+3. Researchers.
+4. Educational institutions.
+5. Platform administrators.
+6. Content reviewers.
+
+Implement a robust tenant-aware data model.
+
+REQUIRED PRINCIPLES:
+
+- Each institution has a stable tenant ID.
+- Each user has a stable user ID.
+- Institution membership is represented separately.
+- Personal documents belong to their owner.
+- Shared institution documents belong to the institution.
+- Central canonical Hadith records are not owned by individual users.
+- Personal Hadith records remain private unless shared.
+- Institutional records follow institution permissions.
+- Public central records have controlled publishing permissions.
+- Reviewer permissions are separate from ordinary learner permissions.
+
+A user may belong to multiple institutions.
+
+Use a membership table instead of placing a single institution ID directly on the user as the only membership relationship.
+
+Implement role-based access control.
+
+Suggested roles:
+
+- student
+- teacher
+- researcher
+- institution_admin
+- content_reviewer
+- platform_admin
+
+Support role assignment through institution membership and platform permissions.
+
+Never trust a role supplied by the browser.
+
+All privileged actions must be authorised on the server.
+
+Create clear tenant-isolation rules.
+
+Users from one institution must never be able to access another institution's private documents, source files, personal records, or internal notes.
+
+Canonical public-library records may be shared according to publication status and permissions.
+
+Implement audit events for important changes.
+
+---
+
+PART 4 — CENTRAL HADITH LIBRARY
+
+Create a fully functional Central Hadith Library.
+
+The library must support these seven collections:
+
+The Six Hadith Collections
+
+1. Sahih al-Bukhari
+   Collection code: BUKHARI
+   Arabic: صحيح البخاري
+   Bangla: সহীহ আল-বুখারী
+
+2. Sahih Muslim
+   Collection code: MUSLIM
+   Arabic: صحيح مسلم
+   Bangla: সহীহ মুসলিম
+
+3. Sunan Abi Dawud
+   Collection code: ABU_DAWUD
+   Arabic: سنن أبي داود
+   Bangla: সুনান আবু দাউদ
+
+4. Jami at-Tirmidhi
+   Collection code: TIRMIDHI
+   Arabic: جامع الترمذي
+   Bangla: জামে আত-তিরমিযী
+
+5. Sunan an-Nasa'i
+   Collection code: NASAI
+   Arabic: سنن النسائي
+   Bangla: সুনান আন-নাসাঈ
+
+6. Sunan Ibn Majah
+   Collection code: IBN_MAJAH
+   Arabic: سنن ابن ماجه
+   Bangla: সুনান ইবন মাজাহ
+
+Additional Collection
+
+7. Mishkat al-Masabih
+   Collection code: MISHKAT
+   Arabic: مشكاة المصابيح
+   Bangla: মিশকাতুল মাসাবীহ
+
+IMPORTANT:
+
+Mishkat al-Masabih is a separate Hadith compilation, not a seventh member of the Kutub al-Sittah.
+
+Represent it independently in the collection catalogue.
+
+Do not combine its numbering, chapter hierarchy, or source metadata with the six canonical collections.
+
+Library interface
+
+Create a professional library interface with:
+
+A. Library header:
+
+- Hadith Library title.
+- Short explanatory text.
+- Total available records.
+- Available collections.
+- Search entry point.
+- Import or source-management action for authorised users.
+
+B. Collection cards:
+
+- Arabic collection name.
+- English collection name.
+- Bangla collection name.
+- Collection description.
+- Book/chapter counts where known.
+- Hadith count where verified.
+- Dataset availability status.
+- Browse collection action.
+
+C. Browse navigation:
+
+- Collection.
+- Book.
+- Chapter.
+- Hadith records.
+
+D. Hadith result cards:
+
+- Arabic text preview.
+- Bangla translation preview when available.
+- Collection name.
+- Book name.
+- Hadith reference number.
+- Chapter.
+- Source edition.
+- Verification status.
+- Open record action.
+
+E. Filtering:
+
+- Collection.
+- Book.
+- Chapter.
+- Language availability.
+- Source availability.
+- Verification status.
+- Narrator where supported.
+- Grading where supported.
+
+IMPORTANT:
+
+Never display invented collection counts.
+
+Never show a collection as fully populated merely because its catalogue entry exists.
+
+Clearly distinguish:
+
+- Collection configured.
+- Dataset not imported.
+- Import in progress.
+- Partially imported.
+- Import completed.
+- Verification pending.
+- Verified publication-ready data.
+
+---
+
+PART 5 — ADVANCED HADITH SEARCH
+
+Implement a multilingual search system designed specifically for Arabic and Bangla Hadith content.
+
+Search capabilities
+
+1. Search Arabic Hadith text.
+2. Search Arabic text without diacritics.
+3. Search Bangla translations.
+4. Search collection names.
+5. Search book names.
+6. Search Hadith numbers.
+7. Search chapter names.
+8. Search narrators where verified data exists.
+9. Search topics and tags.
+10. Search source editions.
+11. Search exact collection references.
+12. Search across all available collections.
+
+Arabic search normalisation
+
+Create a carefully designed normalisation service.
+
+Support configurable normalisation for:
+
+- Arabic diacritics.
+- Tatweel.
+- Common Alef variants.
+- Common letter-form variations.
+- Whitespace.
+- Search token normalisation.
+
+Preserve the original Arabic text unchanged.
+
+Never replace original source text with normalised search text.
+
+Store normalised search fields separately.
+
+Be careful not to apply transformations that alter meaningful Arabic distinctions.
+
+Search interface
+
+Design a unified search experience.
+
+Include:
+
+- Large search bar.
+- Arabic/Bangla search input.
+- Search suggestions where available.
+- Collection selector.
+- Advanced filters.
+- Search results.
+- Result highlighting.
+- Pagination.
+- Sorting.
+- Clear-filter action.
+- No-results state.
+- Search error state.
+
+Provide two search modes:
+
+1. Search all available collections.
+2. Search a selected collection.
+
+A user should be able to enter a Hadith number and collection to find a specific source occurrence.
+
+Database search implementation
+
+For the initial implementation:
+
+- Use PostgreSQL full-text search where suitable.
+- Use trigram indexing for partial text matching where suitable.
+- Store Arabic normalised search text separately.
+- Store Bangla search text separately.
+- Use indexed reference fields.
+- Avoid loading the entire library into the browser.
+- Use server-side pagination.
+- Add suitable database indexes.
+- Review search query performance.
+
+Do not introduce Elasticsearch or another dedicated search platform unless the current application genuinely requires it.
+
+Keep the search architecture extensible for future dedicated search infrastructure.
+
+---
+
+PART 6 — MANUAL HADITH ENTRY
+
+Implement a complete manual Hadith entry workflow.
+
+The user should be able to create a personal Hadith record without uploading a PDF.
+
+Entry form
+
+SECTION A — HADITH TEXT
+
+- Arabic original text.
+- Bangla translation.
+- Translation language.
+- Optional additional translation notes.
+
+SECTION B — COLLECTION AND REFERENCE
+
+- Collection selection.
+- Book name.
+- Chapter.
+- Hadith number.
+- Volume.
+- Page.
+- Edition.
+
+SECTION C — SOURCE INFORMATION
+
+- Source type.
+- Source title.
+- Source publisher.
+- Publication year where known.
+- Source URL where permitted.
+- Source document attachment.
+- Source page.
+- Source notes.
+
+SECTION D — REVIEW INFORMATION
+
+- Verification status.
+- Notes.
+- Record ownership.
+- Sharing status.
+
+Form behaviour
+
+- Validate required fields.
+- Preserve Arabic text and diacritics.
+- Support Bangla input.
+- Display RTL Arabic editor.
+- Support saving drafts.
+- Warn about incomplete references.
+- Check for possible duplicate records.
+- Allow correction before submission.
+- Display a final review screen.
+
+Saving rules
+
+A manual entry must not automatically become a verified public central-library record.
+
+Provide the following record types or states:
+
+- personal_draft
+- personal_published
+- institutional_pending_review
+- central_pending_review
+- central_verified
+
+The exact state transition must depend on the user's permissions.
+
+After a successful save, link the record to the existing Master Hadith system.
+
+If it matches an existing Master Hadith, suggest a link for review.
+
+Never automatically merge two records solely because their text is similar.
+
+---
+
+PART 7 — SOURCE AND EDITION MANAGEMENT
+
+This module is essential for Hadith accuracy.
+
+Create a dedicated Source Management system.
+
+A Hadith may appear in multiple collections, editions, translations, PDFs, and digital databases.
+
+Do not treat all of these as one source.
+
+Source management interface
+
+Create:
+
+1. Source catalogue.
+2. Edition management.
+3. Publisher information.
+4. Source document management.
+5. Hadith-to-source linking.
+6. Source reference editor.
+7. Import history.
+8. Source verification status.
+9. Copyright and licensing metadata.
+10. Reviewer notes.
+
+Source record fields
+
+- source_id
+- source_title
+- source_type
+- collection_id
+- publisher
+- editor
+- edition_name
+- edition_number
+- publication_year
+- language
+- source_url
+- licence_type
+- licence_status
+- attribution_requirement
+- import_provider
+- import_batch_id
+- verification_status
+- created_at
+- updated_at
+
+Hadith source occurrence
+
+Every appearance of a Hadith in a particular collection or edition should be represented as a source occurrence.
+
+Fields:
+
+- occurrence_id
+- hadith_id
+- collection_id
+- book_id
+- chapter_id
+- edition_id
+- source_hadith_number
+- volume_number
+- page_number
+- original_arabic_text
+- translation_reference
+- source_document_id
+- source_page_number
+- verification_status
+
+The same Master Hadith may have multiple source occurrences.
+
+However, similar narrations must not be automatically merged.
+
+Create a reviewed relationship system for:
+
+- Same narration.
+- Similar narration.
+- Parallel narration.
+- Variant wording.
+- Related report.
+- Uncertain match.
+
+A relationship must record its source, reviewer, and confidence/status.
+
+Preserve edition-specific numbering and text.
+
+---
+
+PART 8 — SEVEN COLLECTION DATA IMPORT ARCHITECTURE
+
+The application must be architecturally ready to import:
+
+1. Sahih al-Bukhari.
+2. Sahih Muslim.
+3. Sunan Abi Dawud.
+4. Jami at-Tirmidhi.
+5. Sunan an-Nasa'i.
+6. Sunan Ibn Majah.
+7. Mishkat al-Masabih.
+
+Do not assume that the actual datasets are already available.
+
+Create an extensible import framework.
+
+Import adapter architecture
+
+Define a common source adapter interface.
+
+Each adapter should support:
+
+- Source metadata.
+- Collection metadata.
+- Book and chapter retrieval.
+- Hadith record retrieval.
+- Arabic text.
+- Available translations.
+- Source numbering.
+- Attribution.
+- Licence information.
+- Pagination or batching.
+- Import status.
+
+Support adapters for:
+
+- Licensed APIs.
+- Approved JSON datasets.
+- Publisher-provided datasets.
+- CSV imports.
+- Structured XML imports.
+- Carefully reviewed manual imports.
+
+Potential data-source candidates to evaluate separately:
+
+- Kafela Network's six-collection Arabic/Bangla dataset.
+- Kafela Open Hadith API.
+- Sunnah.com API, subject to access and licensing approval.
+- Publisher-provided or otherwise licensed datasets.
+- Rights-cleared institutional digital collections.
+
+These are candidates, not automatically approved production data sources.
+
+Import workflow
+
+1. Administrator selects a collection.
+2. Administrator selects a permitted data source.
+3. System checks licence and import permissions.
+4. System previews available data.
+5. System validates the source structure.
+6. System maps source fields to the internal schema.
+7. System runs duplicate and reference checks.
+8. System imports records in batches.
+9. System records errors and skipped records.
+10. System generates an import report.
+11. Reviewer inspects imported data.
+12. Approved records become available in the central library.
+
+Import safety
+
+- Use idempotent imports.
+- Maintain stable external identifiers.
+- Preserve original source fields.
+- Do not overwrite reviewed data silently.
+- Support retrying failed batches.
+- Record import version and timestamp.
+- Support rollback or controlled retirement.
+- Detect conflicting numbering.
+- Keep all licence and attribution metadata.
+
+Create a dedicated import administration screen for platform administrators.
+
+Do not scrape websites without explicit permission.
+
+Do not redistribute copyrighted translations or datasets without the required rights.
+
+Collection status
+
+The seven collections must be configured in the database from the beginning.
+
+However, each collection must show its actual data availability and import state.
+
+Never fabricate Hadith counts, chapters, books, or completeness.
+
+---
+
+PART 9 — DATABASE SCHEMA AND RELATIONAL INTEGRITY
+
+Design a properly normalised PostgreSQL schema.
+
+Inspect existing tables before creating or modifying anything.
+
+Reuse existing tables if they already fulfil the requirement.
+
+Use database migrations for every schema change.
+
+Recommended entities:
+
+SAAS:
+
+- users
+- tenants
+- tenant_memberships
+- user_profiles
+- role_permissions
+- audit_logs
+
+COLLECTION CATALOGUE:
+
+- collections
+- collection_aliases
+- books
+- chapters
+- editions
+- publishers
+
+MASTER HADITH:
+
+- hadith_records
+- hadith_versions
+- hadith_translations
+- hadith_occurrences
+- hadith_relationships
+- hadith_sources
+
+SOURCE MANAGEMENT:
+
+- sources
+- source_documents
+- source_licences
+- source_attributions
+- import_providers
+- import_batches
+- import_batch_records
+
+USER CONTRIBUTIONS:
+
+- personal_hadith_records
+- institutional_hadith_records
+- review_requests
+
+SEARCH:
+
+- hadith_search_index or equivalent indexed columns
+- search aliases where needed
+
+PRESERVE THE EXISTING STEP 1 TABLES:
+
+- generated_resources
+- learning_packs
+- document records
+- PDF processing records
+- resource review records
+
+Database integrity rules
+
+Implement:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Not-null constraints.
+- Check constraints.
+- Appropriate indexes.
+- Transactional operations.
+- Referential integrity.
+- Controlled deletion.
+- Version history.
+
+Examples:
+
+A collection code must be unique.
+
+A book must belong to a valid collection.
+
+A chapter must belong to a valid book.
+
+An occurrence must reference an existing Master Hadith.
+
+An occurrence must reference a valid collection and edition.
+
+A translation must have a valid language identifier.
+
+A generated resource must reference a valid Master Hadith.
+
+A tenant membership must reference a valid user and tenant.
+
+Prevent duplicate external source identifiers within the appropriate provider and collection scope.
+
+Do not use Hadith number alone as a global unique identifier.
+
+Different collections and editions may reuse the same number.
+
+Use stable UUIDs or equivalent identifiers.
+
+Use transactions when saving records with multiple source relationships.
+
+Do not hard-delete canonical Hadith records when they have linked resources or source occurrences.
+
+Prefer controlled archival and soft-deletion where appropriate.
+
+---
+
+PART 10 — MASTER HADITH INTEGRATION
+
+This upgrade must integrate directly with the existing Master Hadith system.
+
+The relationship must remain:
+
+Source → Source Occurrence → Master Hadith → Selected Learning Resources → Learning Pack.
+
+When a user opens a Hadith from the central library:
+
+- Open its canonical Master Hadith.
+- Show all known source occurrences.
+- Show collection-specific references.
+- Show available Arabic text and Bangla translations.
+- Show verification status.
+- Allow the user to create a personal learning pack.
+- Allow selective generation of the existing ten resources.
+
+When a user adds a Hadith manually:
+
+- Create or save the personal record.
+- Link its source information.
+- Suggest possible matches.
+- Allow authorised linking to a central Master Hadith.
+- Preserve the personal contribution and its ownership.
+
+Never overwrite the Master Hadith original text merely because a user submits a different edition or variant.
+
+---
+
+PART 11 — NEW USER INTERFACES
+
+Integrate the following screens into the existing design system.
+
+Do not redesign the previous screens.
+
+Use the existing Glassmorphism + Claymorphism theme, colours, fonts, card styles, shadows, navigation, and spacing.
+
+SCREEN 1 — CENTRAL HADITH LIBRARY
+
+Header:
+
+- Hadith Library.
+- Short description.
+- Available collections.
+- Available records.
+- Search field.
+- Browse collections.
+
+Collection cards:
+
+- Arabic name.
+- English name.
+- Bangla name.
+- Collection code.
+- Actual data availability.
+- Verified status.
+- Browse action.
+
+Below:
+
+- Recently added records.
+- Popularly accessed records, if real usage data exists.
+- Collection browsing.
+- Search entry point.
+
+Do not use fabricated statistics.
+
+SCREEN 2 — COLLECTION DETAIL
+
+When a user opens a collection:
+
+Show:
+
+- Collection name in Arabic, English, and Bangla.
+- Description.
+- Source information.
+- Edition selection.
+- Books list.
+- Chapter navigation.
+- Available Hadith count if verified.
+- Search within collection.
+
+Use a navigable hierarchy:
+
+Collection → Book → Chapter → Hadith.
+
+SCREEN 3 — ADVANCED SEARCH
+
+Create a polished search workspace.
+
+Include:
+
+- Large Arabic/Bangla search field.
+- Search mode selector.
+- Collection filter.
+- Book filter.
+- Chapter filter.
+- Language availability.
+- Source and verification filters.
+- Reference number search.
+- Narrator and grading filters where supported.
+
+Search result card:
+
+- Arabic preview.
+- Bangla translation preview.
+- Collection.
+- Book and chapter.
+- Hadith number.
+- Edition.
+- Verification status.
+- Open details action.
+
+Use paginated results and clear no-result states.
+
+SCREEN 4 — MANUAL HADITH ENTRY
+
+Create a structured, professional entry form.
+
+Use separate sections or tabs:
+
+1. Hadith Text.
+2. Translation.
+3. Collection and Reference.
+4. Source and Edition.
+5. Review and Sharing.
+
+Provide:
+
+- Arabic RTL editor.
+- Bangla translation editor.
+- Collection selector.
+- Book and chapter fields.
+- Reference fields.
+- Edition selector.
+- Source document upload.
+- Draft save.
+- Validation messages.
+- Duplicate suggestions.
+- Final review.
+
+Do not overload one screen with too many fields. Use a clear progressive workflow.
+
+SCREEN 5 — SOURCE MANAGEMENT
+
+Create a dedicated source-management workspace for authorised users.
+
+Show:
+
+- Source catalogue.
+- Source details.
+- Editions.
+- Publishers.
+- Licensing.
+- Attribution.
+- Linked Hadith records.
+- Verification status.
+- Import history.
+
+Provide source creation, editing, linking, review, and archival actions according to permissions.
+
+SCREEN 6 — IMPORT ADMINISTRATION
+
+Create an administrator-only interface.
+
+Include:
+
+- Seven collection cards.
+- Available import providers.
+- Import permission status.
+- Dataset preview.
+- Import job status.
+- Progress.
+- Batch results.
+- Error log.
+- Retry action.
+- Review queue.
+
+Never show import actions to ordinary users.
+
+SCREEN 7 — HADITH DETAIL AND SOURCE OCCURRENCES
+
+Extend the existing Master Hadith Workspace rather than creating a competing detail page.
+
+Add:
+
+- Collection occurrences.
+- Edition references.
+- Parallel narration relationships.
+- Source comparison.
+- Translation provenance.
+- Source verification information.
+
+Preserve the existing resource-generation area.
+
+---
+
+PART 12 — SECURITY, PRIVACY AND PERFORMANCE
+
+Implement:
+
+- Firebase ID token verification on backend APIs.
+- Server-side authorisation.
+- Tenant isolation.
+- Input validation.
+- SQL parameterisation.
+- Secure file access.
+- Rate limiting.
+- Audit logging.
+- Secure secret storage.
+- Error handling.
+- Import-job isolation.
+- Pagination.
+- Query optimisation.
+- Database indexes.
+- Backup planning.
+
+Never expose service-account credentials or database passwords in the frontend.
+
+Never trust client-supplied tenant IDs or role names without server-side verification.
+
+Do not rely on Firebase App Check alone for authentication or authorisation.
+
+For SQL access, enforce tenant permissions in the backend and, where suitable, through PostgreSQL row-level security.
+
+Do not permit a normal user to import, publish, merge, or modify central verified collection records.
+
+Implement separate permissions for:
+
+- Creating personal records.
+- Sharing institutional records.
+- Reviewing contributions.
+- Publishing central records.
+- Managing source licences.
+- Running collection imports.
+
+---
+
+PART 13 — INTEGRATION WITH THE EXISTING PRODUCT
+
+The new module must integrate into the current navigation.
+
+Add or extend:
+
+- Hadith Library.
+- Advanced Search.
+- Manual Hadith Entry.
+- Source Management.
+- Import Administration (administrators only).
+
+Keep the existing navigation and screen design consistent.
+
+Ensure:
+
+Dashboard → Find a Hadith → Hadith Library → Search → Hadith Detail → Master Hadith → Select Resources.
+
+Also ensure:
+
+Dashboard → Add Hadith → Manual Entry → Source Linking → Master Hadith → Select Resources.
+
+And:
+
+Dashboard → My PDF Library → PDF Reader → Extract Hadith → Match Existing Record or Create New Record → Master Hadith.
+
+These are three entry routes into one shared architecture.
+
+---
+
+PART 14 — IMPLEMENTATION ORDER
+
+Implement this upgrade in controlled phases.
+
+PHASE A — INSPECTION AND ARCHITECTURE
+
+1. Inspect existing code.
+2. Document current architecture.
+3. Identify reusable components.
+4. Inspect current database.
+5. Create a migration plan.
+6. Confirm backend integration strategy.
+7. Do not break Step 1.
+
+PHASE B — DATABASE AND SAAS FOUNDATION
+
+1. Implement tenant and membership structures.
+2. Implement collection catalogue.
+3. Implement book and chapter relationships.
+4. Implement source and edition structures.
+5. Implement Hadith occurrences.
+6. Implement relational constraints.
+7. Implement Firebase authentication integration if not already present.
+8. Implement server-side permission checks.
+
+PHASE C — LIBRARY AND SEARCH
+
+1. Build collection browsing.
+2. Build collection details.
+3. Implement Arabic/Bangla search.
+4. Implement filters and pagination.
+5. Add indexes.
+6. Test search accuracy.
+
+PHASE D — MANUAL ENTRY AND SOURCE MANAGEMENT
+
+1. Build manual entry.
+2. Implement validation.
+3. Add duplicate suggestions.
+4. Add source linking.
+5. Add edition management.
+6. Add review workflow.
+7. Integrate with Master Hadith.
+
+PHASE E — IMPORT FRAMEWORK
+
+1. Create import adapter interfaces.
+2. Configure seven collection records.
+3. Add supported JSON/CSV/XML import paths.
+4. Add provider configuration.
+5. Add licence validation.
+6. Add batch processing.
+7. Add import logs and retries.
+8. Add administrator review.
+
+PHASE F — TESTING AND INTEGRATION
+
+1. Test all routes.
+2. Test tenant separation.
+3. Test database constraints.
+4. Test Arabic/Bangla search.
+5. Test manual entry.
+6. Test source relationships.
+7. Test existing PDF workflows.
+8. Test Master Hadith integration.
+9. Test selective resource generation remains functional.
+10. Test mobile and desktop.
+
+---
+
+PART 15 — ACCEPTANCE CRITERIA
+
+Do not declare Step 2 complete until the following are satisfied.
+
+1. Existing Step 1 screens still work.
+2. Existing navigation remains consistent.
+3. Seven collection catalogue entries exist.
+4. Collection data availability is honest and accurate.
+5. Collection browsing works.
+6. Search supports Arabic and Bangla.
+7. Search results show actual source references.
+8. Collection and edition filters work.
+9. Manual Hadith entry works.
+10. Manual entries can be saved as drafts.
+11. Source information is stored separately.
+12. A Hadith can have multiple source occurrences.
+13. Potential duplicate matches are suggested.
+14. Similar narrations are not automatically merged.
+15. Tenant isolation is enforced.
+16. Server-side permissions are enforced.
+17. PostgreSQL constraints prevent invalid relationships.
+18. Import jobs are tracked and recoverable.
+19. Source licence metadata is stored.
+20. Hadith Library records link to Master Hadith.
+21. Master Hadith still links to the ten resource generators.
+22. Learning Packs continue working.
+23. Arabic RTL and Bangla LTR remain readable.
+24. No fabricated collection statistics or source references appear.
+25. No frontend secrets are exposed.
+
+---
+
+PART 16 — DEVELOPMENT RULES
+
+Work as a senior full-stack SaaS engineer.
+
+Do not merely create attractive mockup screens.
+
+Build functional features backed by actual data models, services, API contracts, and database relationships.
+
+Do not create fake successful API responses.
+
+Do not invent source records.
+
+Do not invent collection counts.
+
+Do not assume external API availability.
+
+Do not assume a dataset is commercially reusable because it is publicly accessible.
+
+Do not silently overwrite existing records.
+
+Do not silently merge similar narrations.
+
+Do not create duplicate Master Hadith architectures.
+
+Do not remove existing product features.
+
+When an external credential, Firebase project configuration, database URL, licence approval, or provider API key is unavailable:
+
+- Build the correct integration interface.
+- Create a clear configuration requirement.
+- Show a useful not-configured state.
+- Continue implementing independent functionality.
+- Do not fabricate a successful connection.
+
+Use database migrations, typed data models, reusable services, server-side validation, and proper error handling.
+
+Prioritise data integrity, security, source traceability, maintainability, and long-term SaaS scalability over shortcuts.
+
+---
+
+FINAL EXPECTED RESULT
+
+After this upgrade, Hadith Learning Studio should have:
+
+A functional central Hadith Library supporting seven configured collections.
+
+A multilingual Arabic and Bangla search system.
+
+A complete manual Hadith entry workflow.
+
+A structured source and edition management system.
+
+A SaaS-ready PostgreSQL relational data architecture.
+
+Firebase authentication and supporting platform integration.
+
+Tenant-aware access control.
+
+A reusable collection import framework.
+
+A source-occurrence and cross-reference system.
+
+Full integration with the existing One Master Hadith architecture.
+
+All ten original selective learning resources preserved.
+
+A working path from the central library to a Complete Learning Pack.
+
+The final application must feel like one coherent, professional SaaS product—not several independently generated modules.
+
+MOST IMPORTANT FINAL INSTRUCTION:
+
+Inspect the existing project first. Plan the schema changes. Preserve Step 1. Implement Step 2 incrementally. Validate every database relationship and permission boundary. Test the complete user journey before declaring the upgrade complete.

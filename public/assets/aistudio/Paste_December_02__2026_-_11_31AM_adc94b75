@@ -1,0 +1,1275 @@
+# HADITH LEARNING STUDIO
+# STEP 4 — COMPLETE LEARNING & ASSESSMENT ENGINE
+## Backend Repair, Student Learning Paths, Teacher Assignments, Examination System, Spaced Repetition, Learning Analytics and SaaS Integration
+
+---
+
+# PART 0 — ABSOLUTE PROJECT CONTINUATION RULE
+
+You are continuing development of the existing Hadith Learning Studio application.
+
+This is an incremental upgrade of the existing Google AI Studio-built application.
+
+DO NOT create a new application.
+
+DO NOT replace the existing application architecture.
+
+DO NOT redesign the entire application.
+
+DO NOT remove or break existing functionality.
+
+Before implementation, inspect the complete project and understand its actual state.
+
+Inspect:
+
+1. Existing application directory structure.
+2. Existing frontend and backend architecture.
+3. React and TypeScript components.
+4. Existing application shell and navigation.
+5. Existing Glassmorphism + Claymorphism design system.
+6. Firebase Authentication.
+7. Existing PostgreSQL database.
+8. Existing database migrations.
+9. Existing tenant and membership architecture.
+10. Central Hadith Library from Step 2.
+11. Existing Master Hadith Workspace.
+12. All ten resource generators from Step 3.
+13. Gemini API integration.
+14. Existing Learning Pack system.
+15. Resource review and approval workflows.
+16. Existing quiz and flashcard components, if any.
+17. Existing analytics and dashboard components.
+18. Existing API endpoints and background jobs.
+19. Existing environment variables and deployment configuration.
+
+Create an internal implementation assessment identifying:
+
+- Working features.
+- Partially implemented features.
+- Broken features.
+- Missing features.
+- Existing reusable components.
+- Database changes required.
+- External configuration dependencies.
+
+Preserve all existing functionality.
+
+Extend existing components and database entities instead of creating competing systems.
+
+Do not duplicate authentication, the Master Hadith architecture, the Gemini service, or Learning Pack infrastructure.
+
+---
+
+# PART 1 — PRIORITY ZERO: REPAIR STEP 3 GEMINI BACKEND
+
+The current application displays:
+
+"AI Resource Generation Backend Not Configured"
+
+The reported error is:
+
+"GEMINI_API_KEY is not configured on the server."
+
+Other resource-generation interfaces display:
+
+"Backend AI service not configured"
+
+Some resource cards show Failed status, while existing scholarly fixtures can still be inspected, edited, reviewed, and included in Learning Packs.
+
+This indicates that the application has at least a partially implemented resource interface, but its live AI generation backend is not configured or not available.
+
+Do not assume the exact underlying cause beyond the observed error.
+
+## 1.1 Inspect the current Gemini integration
+
+Find:
+
+- Existing Gemini service.
+- API initialization.
+- Environment variable access.
+- Backend generation endpoints.
+- Resource generation handlers.
+- Error handling.
+- Generation-job persistence.
+- Retry implementation.
+- Frontend status handling.
+- Deployment environment configuration.
+
+Determine whether the application uses:
+
+- Google AI Studio Build mode server-side secrets.
+- Node.js server environment variables.
+- Cloud Run environment variables or Secret Manager.
+- Another existing backend provider configuration.
+
+Do not introduce a second Gemini integration if a suitable one already exists.
+
+## 1.2 Implement secure configuration validation
+
+Use the expected server-side variable:
+
+GEMINI_API_KEY
+
+Requirements:
+
+- Read the key exclusively on the server.
+- Never expose it to frontend JavaScript.
+- Never return its value through an API.
+- Never print it in logs.
+- Never commit it to source control.
+- Never hardcode it into source files.
+- Never include it in error messages.
+
+If the key is missing, return a clear configuration error.
+
+Do not create a fake successful Gemini response.
+
+## 1.3 Implement AI service health diagnostics
+
+Create or extend a backend health-check service.
+
+It must distinguish:
+
+1. NOT_CONFIGURED
+2. CONFIGURED_NOT_TESTED
+3. CONNECTIVITY_VERIFIED
+4. OPERATIONAL
+5. DEGRADED
+6. RATE_LIMITED
+7. AUTHENTICATION_FAILED
+8. MODEL_UNAVAILABLE
+
+Only report a state after the relevant check has actually been performed.
+
+Do not expose secret values.
+
+Provide an authorised administrator interface showing:
+
+- Provider name.
+- Configuration status.
+- Last successful connection check.
+- Last failed connection check.
+- Last error category.
+- Configured model identifier.
+- Usage information where available.
+- Required administrator action.
+
+Do not reveal the API key, even partially.
+
+## 1.4 Implement a safe connection test
+
+When an authorised administrator selects "Test Gemini Connection":
+
+1. The backend verifies that the secret exists.
+2. The backend initialises the Gemini client.
+3. The backend makes a minimal, safe test request.
+4. The backend verifies the response.
+5. The backend records the result.
+6. The frontend displays the actual outcome.
+
+Do not treat the existence of a secret as proof of successful connectivity.
+
+Do not generate a Hadith resource as the connection test.
+
+## 1.5 Repair generation failure handling
+
+Investigate why existing generation attempts show Failed.
+
+For each failed job, store:
+
+- Job ID.
+- Resource type.
+- Master Hadith ID.
+- User ID.
+- Tenant ID where applicable.
+- Failure category.
+- Sanitised error message.
+- Retry eligibility.
+- Attempt number.
+- Created timestamp.
+- Last attempted timestamp.
+
+Implement meaningful failure categories:
+
+- BACKEND_NOT_CONFIGURED
+- AUTHENTICATION_FAILED
+- QUOTA_EXCEEDED
+- RATE_LIMITED
+- MODEL_UNAVAILABLE
+- REQUEST_TIMEOUT
+- NETWORK_ERROR
+- INVALID_AI_OUTPUT
+- SOURCE_VALIDATION_FAILED
+- PERMISSION_DENIED
+- UNKNOWN_ERROR
+
+Do not expose sensitive provider details to ordinary learners.
+
+## 1.6 Repair Retry and Inspect actions
+
+Retry:
+
+- Retry only when the job is eligible.
+- Check whether the required configuration is now available.
+- Revalidate user permissions.
+- Prevent duplicate jobs.
+- Preserve the original failed attempt.
+- Record each retry.
+- Display the real updated status.
+
+Inspect:
+
+- Show resource details.
+- Show generation history.
+- Show failure category.
+- Show source information.
+- Show review status.
+- Show retry eligibility.
+- Show safe diagnostic information.
+
+Never mark a failed job as generated merely because the user clicked Retry.
+
+## 1.7 Preserve existing scholarly fixtures
+
+Existing scholarly fixtures must remain available.
+
+Do not delete them during backend repair.
+
+Distinguish clearly between:
+
+- Demo fixture.
+- Seeded example.
+- User-created resource.
+- AI-generated resource.
+- Reviewer-edited resource.
+- Approved personal resource.
+- Centrally verified scholarly resource.
+
+Do not assume that an Approved badge proves that a Hadith or scholarly claim has been independently verified.
+
+Preserve existing fixture identifiers and relationships.
+
+## 1.8 Configuration guidance
+
+If GEMINI_API_KEY is missing:
+
+Show an administrator-only setup instruction.
+
+Explain that the key must be added to the server-side Secrets or deployment environment configuration.
+
+Do not ask the user to paste the secret into the application UI, source code, or chat.
+
+After configuration changes, provide an appropriate restart or redeployment requirement.
+
+If the application is deployed separately from AI Studio, make sure the deployed backend receives the secret too.
+
+---
+
+# PART 2 — STEP 4 PRODUCT VISION
+
+After backend repair, build the next major product milestone:
+
+**A COMPLETE HADITH LEARNING AND ASSESSMENT ENVIRONMENT.**
+
+The product should move beyond generating educational resources and provide a structured system for learning, practice, assessment, teaching, and revision.
+
+Core journey:
+
+FIND HADITH → MASTER HADITH → GENERATE RESOURCES → BUILD LEARNING PACK → CREATE LEARNING PATH → STUDY → PRACTICE → ASSESS → REVISE → TRACK PROGRESS.
+
+The platform serves:
+
+- Individual students.
+- Islamic teachers.
+- Hadith researchers.
+- Educational institutions.
+- Institutional administrators.
+
+Preserve Arabic and Bangla as primary learning languages.
+
+Support English where the existing application already allows it.
+
+---
+
+# PART 3 — PERSONAL LEARNING PATH SYSTEM
+
+Create a personalised learning-path system.
+
+A learning path is an organised sequence of Hadith Learning Packs and learning activities.
+
+Do not create a new resource-generation architecture.
+
+Reuse existing Learning Packs and Master Hadith records.
+
+## 3.1 Learning path creation
+
+Allow an authorised user to:
+
+- Create a learning path.
+- Enter its title.
+- Enter its description.
+- Select a language.
+- Choose a difficulty level.
+- Set learning objectives.
+- Add existing Learning Packs.
+- Add individual Master Hadith records where permitted.
+- Organise lessons into modules.
+- Reorder modules.
+- Set an optional target completion date.
+- Save as draft.
+- Publish privately or share according to permissions.
+
+## 3.2 Suggested learning-path categories
+
+- Hadith Fundamentals.
+- Hadith Vocabulary.
+- Understanding Hadith.
+- Hadith Narrators.
+- Hadith Sciences.
+- Fiqh Through Hadith.
+- Selected Hadith Studies.
+- Memorisation and Revision.
+- Teacher-Created Courses.
+- Research-Oriented Learning.
+
+These are categories, not separate applications.
+
+Do not create pre-populated claims of scholarly completeness.
+
+## 3.3 Learning path structure
+
+Support:
+
+Learning Path
+→ Module
+→ Lesson
+→ Master Hadith
+→ Selected Learning Resources
+→ Learning Activities
+→ Assessment.
+
+Each lesson may include:
+
+- Hadith text.
+- Bangla translation.
+- Fiqh Note.
+- Rawi Profile.
+- Vocabulary.
+- Hadith Grading.
+- Scholarly Views.
+- Q&A.
+- MCQs.
+- Flashcards.
+- Visual Notes.
+- Audio Revision.
+- Teacher notes.
+- Learning objectives.
+- Assessment.
+
+Only show resources that actually exist and are accessible.
+
+---
+
+# PART 4 — STUDENT LEARNING DASHBOARD
+
+Extend the existing Dashboard.
+
+Do not create a competing student application shell.
+
+Create a focused learning dashboard.
+
+## 4.1 Dashboard sections
+
+A. Continue Learning
+
+- Recently opened learning path.
+- Current module.
+- Last studied lesson.
+- Continue button.
+
+B. My Learning Paths
+
+- Enrolled paths.
+- Published paths available to the user.
+- Completion percentage based on actual records.
+- Next lesson.
+
+C. Revision Centre
+
+- Flashcards due for revision.
+- Questions needing review.
+- Previously incorrect answers.
+- Bookmarked Hadith.
+
+D. Assessment Overview
+
+- Recent quizzes.
+- Recent examinations.
+- Attempt history.
+- Actual scores.
+- Pending assessments.
+
+E. Study Activity
+
+- Study sessions.
+- Completed lessons.
+- Revision activity.
+- Learning streak where actual date records exist.
+
+F. Personal Library
+
+- Saved Hadith.
+- Saved Learning Packs.
+- Bookmarks.
+- Personal notes.
+
+## 4.2 Honest progress
+
+Do not fabricate progress.
+
+Calculate completion from recorded learning activity.
+
+Distinguish:
+
+- Not started.
+- In progress.
+- Completed.
+- Needs revision.
+- Overdue where a real deadline exists.
+
+Define the completion rules and apply them consistently.
+
+Do not claim mastery based only on opening a page.
+
+---
+
+# PART 5 — TEACHER WORKSPACE
+
+Build a teacher workspace within the existing application.
+
+Teachers must be able to create and manage structured learning activities.
+
+## 5.1 Teacher capabilities
+
+Allow authorised teachers to:
+
+- Create learning paths.
+- Create modules and lessons.
+- Select existing Learning Packs.
+- Assign learning materials.
+- Create quizzes.
+- Create examinations.
+- Create assignments.
+- Set due dates.
+- Set availability windows.
+- Set attempt limits.
+- Review learner submissions.
+- View class progress.
+- Identify topics that require additional teaching.
+
+## 5.2 Class and group management
+
+Extend existing tenant membership architecture.
+
+Support:
+
+- Classes.
+- Study groups.
+- Enrolments.
+- Teacher assignments.
+- Student membership.
+- Group-level learning materials.
+
+A teacher must only access classes and learners they are authorised to manage.
+
+Do not let a user become a teacher by changing a frontend role value.
+
+Verify teacher permissions on the backend.
+
+## 5.3 Teacher analytics
+
+Display:
+
+- Enrolled students.
+- Active learners.
+- Completed assignments.
+- Pending assignments.
+- Average assessment performance.
+- Difficult questions.
+- Lessons with low completion.
+
+Calculate all values from actual database records.
+
+Respect student privacy and institutional access policies.
+
+---
+
+# PART 6 — ASSESSMENT AND EXAMINATION ENGINE
+
+Build a complete assessment engine.
+
+It must reuse existing MCQ and Q&A resources from Step 3 where suitable.
+
+Do not regenerate existing question content unnecessarily.
+
+## 6.1 Assessment types
+
+Support:
+
+1. Practice Quiz.
+2. Topic Test.
+3. Lesson Assessment.
+4. Module Examination.
+5. Final Examination.
+6. Vocabulary Test.
+7. Hadith Comprehension Test.
+8. Flashcard Revision Test.
+
+## 6.2 Assessment builder
+
+Authorised teachers should be able to:
+
+- Create an assessment.
+- Add existing approved questions.
+- Select questions from an approved question bank.
+- Add manually authored questions.
+- Select question types.
+- Set total marks.
+- Set passing score.
+- Set time limit.
+- Set question order.
+- Set randomisation options.
+- Set allowed attempts.
+- Set availability dates.
+- Set due date.
+- Configure result visibility.
+
+Do not automatically add unreviewed AI-generated questions to official examinations.
+
+## 6.3 Question types
+
+Support:
+
+- Single-answer MCQ.
+- Multiple-answer MCQ.
+- True or False.
+- Short answer.
+- Vocabulary matching.
+- Fill in the blank.
+- Arabic phrase matching.
+- Hadith reference identification.
+
+For subjective answers, provide teacher-review support.
+
+Do not automatically mark nuanced Islamic explanations as definitively correct using keyword matching alone.
+
+## 6.4 Student examination experience
+
+Provide:
+
+- Assessment instructions.
+- Start assessment.
+- Question navigation.
+- Answer selection.
+- Mark for review.
+- Save progress.
+- Remaining time.
+- Submit assessment.
+- Submission confirmation.
+- Result screen according to assessment settings.
+
+Handle interrupted sessions safely.
+
+Do not silently discard submitted answers.
+
+## 6.5 Secure assessment backend
+
+Critical:
+
+- Store answer keys on the server.
+- Never expose answer keys before submission when assessment rules prohibit it.
+- Verify assessment availability.
+- Verify user enrolment.
+- Verify attempt limits.
+- Verify deadlines.
+- Calculate objective scores on the server.
+- Record answers and submission timestamps.
+- Prevent unauthorised score changes.
+- Audit teacher overrides.
+
+Prevent duplicate submissions and race conditions.
+
+Use database transactions for final submission.
+
+---
+
+# PART 7 — SPACED REPETITION ENGINE
+
+Build a revision system for long-term learning.
+
+It should integrate with existing Flashcards.
+
+## 7.1 Flashcard revision workflow
+
+A learner should be able to:
+
+- Start a revision session.
+- View a card.
+- Reveal its answer.
+- Rate recall difficulty.
+- Mark the card as known.
+- Mark the card as difficult.
+- Schedule future revision.
+- Review due cards.
+- View revision history.
+
+## 7.2 Spaced repetition scheduling
+
+Implement a transparent, configurable scheduling algorithm.
+
+A suitable initial approach is an SM-2-inspired scheduling system.
+
+Do not claim that the system implements a complete scientific learning model unless it actually does.
+
+Track:
+
+- User ID.
+- Flashcard ID.
+- Learning pack ID where relevant.
+- Last reviewed timestamp.
+- Review count.
+- Consecutive successful reviews.
+- Difficulty rating.
+- Current interval.
+- Next review date.
+- Suspension status.
+
+A user response must determine the next review schedule.
+
+Use server-side persistence.
+
+Prevent duplicate review events.
+
+## 7.3 Revision centre
+
+Provide:
+
+- Due today.
+- Overdue.
+- Upcoming.
+- Difficult cards.
+- Recently mastered.
+- Revision history.
+
+Use actual scheduling data.
+
+---
+
+# PART 8 — LEARNING ACTIVITY TRACKING
+
+Create a consistent learning activity tracking system.
+
+Track meaningful interactions such as:
+
+- Lesson started.
+- Lesson completed.
+- Hadith studied.
+- Resource opened.
+- Q&A answered.
+- MCQ submitted.
+- Assessment submitted.
+- Flashcard reviewed.
+- Audio revision completed.
+- Learning Pack completed.
+- Bookmark created.
+
+Do not record meaningless background page refreshes as completed learning.
+
+Use a consistent event structure.
+
+Every activity should include, where applicable:
+
+- Activity ID.
+- User ID.
+- Tenant ID.
+- Activity type.
+- Related learning path.
+- Related lesson.
+- Related Hadith.
+- Related resource.
+- Timestamp.
+- Relevant result or metadata.
+
+Respect user privacy.
+
+Do not collect unnecessary personal information.
+
+---
+
+# PART 9 — LEARNING ANALYTICS
+
+Extend the existing analytics and dashboard infrastructure.
+
+## 9.1 Student analytics
+
+Show:
+
+- Learning paths enrolled.
+- Lessons completed.
+- Learning Packs studied.
+- Quiz performance.
+- Assessment history.
+- Revision completion.
+- Flashcard retention indicators where measured.
+- Topics needing revision.
+- Study activity over time.
+
+## 9.2 Teacher analytics
+
+Show:
+
+- Class participation.
+- Assignment completion.
+- Assessment results.
+- Question-level performance.
+- Frequently missed topics.
+- Learners requiring support.
+
+## 9.3 Institution analytics
+
+For authorised institution administrators:
+
+- Active learners.
+- Enrolment totals.
+- Published learning paths.
+- Class activity.
+- Assessment participation.
+- Aggregate learning outcomes.
+
+Do not expose individual learner records to institution administrators without the appropriate permission and policy.
+
+## 9.4 Analytics integrity
+
+Never invent:
+
+- Number of students.
+- Completed lessons.
+- Quiz scores.
+- Learning streaks.
+- Study hours.
+- Mastery percentages.
+
+Every metric must be derived from recorded events or clearly marked as unavailable.
+
+---
+
+# PART 10 — NOTIFICATIONS AND LEARNING REMINDERS
+
+Extend the existing notification system if present.
+
+Support:
+
+- Assignment published.
+- Assignment due soon.
+- Assessment available.
+- Assessment result released.
+- Revision due.
+- Learning path updated.
+- Teacher feedback available.
+
+Provide in-app notifications first.
+
+Prepare optional email notifications through an authorised email provider.
+
+Do not send external messages without the required user consent and configuration.
+
+Allow users to control notification preferences.
+
+Avoid excessive reminders.
+
+---
+
+# PART 11 — DATABASE AND RELATIONAL INTEGRITY
+
+Inspect the existing PostgreSQL schema before modifying it.
+
+Reuse existing tables where possible.
+
+Do not create duplicate Learning Pack, user, tenant, Master Hadith, quiz, or resource tables.
+
+Potential entities to extend or add:
+
+LEARNING PATHS:
+- learning_paths
+- learning_path_modules
+- learning_path_lessons
+- learning_path_enrolments
+
+TEACHING:
+- classes
+- class_memberships
+- teacher_assignments
+- learning_assignments
+- assignment_submissions
+
+ASSESSMENTS:
+- assessments
+- assessment_questions
+- assessment_options
+- assessment_attempts
+- assessment_answers
+- assessment_results
+
+REVISION:
+- flashcard_progress
+- flashcard_review_events
+- revision_schedule
+
+ACTIVITY:
+- learning_activity_events
+- lesson_progress
+- learning_path_progress
+
+NOTIFICATIONS:
+- notifications
+- notification_preferences
+
+These are proposed logical structures.
+
+Adapt them to existing database tables and relationships.
+
+## Database requirements
+
+Use:
+
+- UUID or equivalent stable identifiers.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Appropriate indexes.
+- Transactions.
+- Tenant-aware ownership.
+- Controlled deletion.
+- Versioned migrations.
+
+Examples:
+
+- A lesson must belong to a valid module.
+- A module must belong to a valid learning path.
+- An enrolment must reference a valid user and path.
+- A class membership must reference a valid class and user.
+- An assessment attempt must reference a valid assessment and learner.
+- A submitted answer must reference a valid question.
+- A flashcard review event must reference a valid flashcard.
+- A progress record must reference a valid learner and learning object.
+
+Prevent duplicate enrolments where not allowed.
+
+Prevent duplicate review events caused by repeated requests.
+
+Preserve assessment and activity history.
+
+Do not hard-delete historical examination submissions.
+
+---
+
+# PART 12 — MULTI-TENANT PERMISSIONS AND SECURITY
+
+Preserve existing SaaS multi-tenancy.
+
+Use server-side role and permission verification.
+
+Suggested access model:
+
+STUDENT:
+- Access own learning paths.
+- Study assigned materials.
+- Take authorised assessments.
+- View own results.
+- Manage personal revision.
+
+TEACHER:
+- Create authorised learning content.
+- Manage assigned classes.
+- Assign materials.
+- Create assessments.
+- Review submissions.
+- View authorised class analytics.
+
+INSTITUTION_ADMIN:
+- Manage institutional memberships.
+- Manage authorised institutional classes.
+- View permitted institutional analytics.
+
+CONTENT_REVIEWER:
+- Review content according to existing editorial permissions.
+
+PLATFORM_ADMIN:
+- Manage platform-level configuration.
+- Inspect service health.
+- Manage platform-wide settings.
+
+Do not grant privileges merely because a user has a role label in the browser.
+
+Enforce:
+
+- Authentication.
+- Tenant ownership.
+- Class membership.
+- Teacher assignment.
+- Resource access.
+- Assessment permissions.
+- Submission ownership.
+- Audit logging.
+
+Protect private student data.
+
+---
+
+# PART 13 — USER INTERFACE AND DESIGN
+
+Preserve the existing professional Glassmorphism + Claymorphism design.
+
+Do not redesign the whole application.
+
+Reuse existing:
+
+- Navigation.
+- Header.
+- Sidebar.
+- Typography.
+- Colours.
+- Cards.
+- Shadows.
+- Spacing.
+- Buttons.
+- Forms.
+- Responsive layout.
+
+Add the new functionality naturally to the existing application.
+
+New or extended screens:
+
+1. Student Learning Dashboard.
+2. My Learning Paths.
+3. Learning Path Detail.
+4. Lesson Workspace.
+5. Revision Centre.
+6. Flashcard Review Session.
+7. Assessment Library.
+8. Assessment Builder.
+9. Student Examination Workspace.
+10. Assessment Results.
+11. Teacher Workspace.
+12. Class Management.
+13. Assignment Management.
+14. Student Progress Detail.
+15. Institution Analytics.
+16. Gemini Service Diagnostics for authorised administrators.
+
+## Arabic and Bangla support
+
+Preserve Arabic RTL and Bangla LTR.
+
+Ensure:
+
+- Arabic question text displays correctly.
+- Arabic answers display correctly.
+- Bangla explanations display correctly.
+- Mixed-language content does not break layout.
+- Fonts render correctly.
+- Mobile layouts remain usable.
+
+---
+
+# PART 14 — PERFORMANCE AND SCALABILITY
+
+The application is a SaaS product.
+
+Build for growth without unnecessary infrastructure complexity.
+
+Implement:
+
+- Server-side pagination.
+- Indexed database queries.
+- Efficient aggregate queries.
+- Background processing where appropriate.
+- Idempotent operations.
+- Transaction-safe submissions.
+- Caching where appropriate.
+- Rate limiting.
+- Request validation.
+- Monitoring.
+- Structured error reporting.
+
+Do not introduce a new search engine or event-streaming infrastructure without a real need.
+
+Avoid storing large redundant analytics payloads.
+
+Keep activity records appropriately structured and queryable.
+
+---
+
+# PART 15 — TESTING AND DEBUGGING
+
+Act as a senior QA engineer and backend debugger.
+
+Do not only inspect the visual interface.
+
+Test actual backend behaviour.
+
+## TEST A — Gemini backend
+
+1. Missing secret produces NOT_CONFIGURED.
+2. Secret is never exposed.
+3. Valid secret permits a real connection test.
+4. Invalid key produces a clear authentication error.
+5. Quota failure is classified correctly where identifiable.
+6. Generation requests use the existing Gemini service.
+7. Failed jobs remain failed until successfully retried.
+8. Retry does not duplicate resources.
+9. Existing fixtures remain intact.
+
+## TEST B — Learning paths
+
+1. Create a learning path.
+2. Add modules.
+3. Add lessons.
+4. Add existing Learning Packs.
+5. Enrol a learner.
+6. Complete a lesson.
+7. Verify actual progress.
+8. Test unauthorised access.
+
+## TEST C — Assessments
+
+1. Create a quiz.
+2. Add approved questions.
+3. Publish it.
+4. Enrol a student.
+5. Submit answers.
+6. Calculate score on the server.
+7. Verify attempt history.
+8. Verify answer-key protection.
+9. Test duplicate submission prevention.
+
+## TEST D — Spaced repetition
+
+1. Open a flashcard.
+2. Reveal the answer.
+3. Submit a recall rating.
+4. Save a review event.
+5. Calculate next review date.
+6. Verify the card appears in the appropriate revision queue.
+7. Verify duplicate review prevention.
+
+## TEST E — Teacher workflow
+
+1. Create a class.
+2. Add authorised students.
+3. Assign a learning path.
+4. Create an assessment.
+5. Review student submissions.
+6. View class progress.
+7. Test access restrictions.
+
+## TEST F — Existing application regression
+
+Verify:
+
+- PDF Library.
+- PDF Reading Workspace.
+- Hadith Library.
+- Arabic and Bangla search.
+- Manual Hadith Entry.
+- Source Management.
+- Master Hadith.
+- All ten resource generators.
+- Resource review.
+- Learning Packs.
+- Existing dashboard.
+- Authentication.
+- Tenant isolation.
+
+Do not declare any test successful unless it was actually executed.
+
+---
+
+# PART 16 — IMPLEMENTATION ORDER
+
+Follow this order.
+
+PHASE A — PROJECT INSPECTION
+- Inspect existing application.
+- Inspect Step 3 implementation.
+- Identify Gemini integration.
+- Inspect database.
+- Document existing reusable functionality.
+
+PHASE B — BACKEND REPAIR
+- Fix server-side Gemini configuration.
+- Add health diagnostics.
+- Add connection testing.
+- Repair failure categorisation.
+- Repair Retry and Inspect.
+- Preserve fixtures.
+- Verify one real generation request when credentials are available.
+
+PHASE C — LEARNING PATH FOUNDATION
+- Create or extend learning paths.
+- Add modules and lessons.
+- Add enrolments.
+- Add lesson progress.
+
+PHASE D — STUDENT EXPERIENCE
+- Build student dashboard.
+- Build lesson workspace.
+- Add continue-learning functionality.
+- Add revision centre.
+
+PHASE E — ASSESSMENT ENGINE
+- Build assessment builder.
+- Build secure quiz delivery.
+- Build examination submissions.
+- Implement server-side scoring.
+- Implement result history.
+
+PHASE F — SPACED REPETITION
+- Extend flashcards.
+- Implement review events.
+- Implement scheduling.
+- Build due-revision queues.
+
+PHASE G — TEACHER WORKSPACE
+- Implement classes.
+- Implement assignments.
+- Implement student enrolment.
+- Implement teacher assessment management.
+- Implement authorised class analytics.
+
+PHASE H — ANALYTICS AND NOTIFICATIONS
+- Add learning activity tracking.
+- Add progress metrics.
+- Add notifications.
+- Add institution-level aggregate analytics.
+
+PHASE I — QUALITY ASSURANCE
+- Run database migrations.
+- Run automated tests.
+- Test permissions.
+- Test existing features.
+- Test mobile and desktop.
+- Verify the complete student and teacher journeys.
+
+Do not implement all phases as a collection of disconnected mock screens.
+
+Every implemented feature must connect to its actual backend and database functionality.
+
+---
+
+# PART 17 — ACCEPTANCE CRITERIA
+
+Step 4 is not complete until:
+
+1. Existing Steps 1–3 remain functional.
+2. Gemini configuration is properly diagnosed.
+3. The application can identify a missing API key.
+4. The key remains server-side.
+5. Gemini connectivity can be tested.
+6. Existing generation failures are accurately classified.
+7. Retry works when configuration is repaired.
+8. Existing scholarly fixtures are preserved.
+9. Learning paths can be created.
+10. Modules and lessons can be managed.
+11. Students can enrol in authorised paths.
+12. Students can continue learning.
+13. Lesson progress is recorded accurately.
+14. Assessments can be created.
+15. Approved questions can be reused.
+16. Students can submit assessments.
+17. Scores are calculated securely.
+18. Answer keys remain protected.
+19. Assessment history is preserved.
+20. Flashcard revision events are recorded.
+21. Spaced repetition schedules actual future reviews.
+22. Teachers can manage authorised classes.
+23. Teachers can assign learning materials.
+24. Teachers can review submissions.
+25. Learning analytics use actual records.
+26. Notifications respect permissions and preferences.
+27. Tenant isolation is enforced.
+28. Arabic RTL works.
+29. Bangla LTR works.
+30. Mobile and desktop layouts work.
+31. No fake learning statistics are displayed.
+32. No existing feature has been silently removed.
+
+---
+
+# PART 18 — FINAL DEVELOPMENT REPORT
+
+When implementation finishes, provide a professional engineering report.
+
+Include:
+
+1. Existing architecture discovered.
+2. Features reused.
+3. Gemini configuration problem identified.
+4. Exact backend repair performed.
+5. Configuration still required from the owner, if any.
+6. Database migrations applied.
+7. API endpoints added or extended.
+8. Learning-path functionality implemented.
+9. Assessment functionality implemented.
+10. Spaced-repetition functionality implemented.
+11. Teacher functionality implemented.
+12. Analytics functionality implemented.
+13. Tests actually executed.
+14. Passed tests.
+15. Failed tests.
+16. Remaining issues.
+17. Deployment requirements.
+18. Security considerations.
+19. Estimated next development priorities.
+
+Clearly distinguish:
+
+- Implemented.
+- Tested.
+- Configured.
+- Awaiting credentials.
+- Awaiting external integration.
+- Not yet implemented.
+
+Never claim that a backend is operational merely because its UI has been created.
+
+---
+
+# FINAL PRODUCT VISION
+
+After Step 4, Hadith Learning Studio should offer a connected educational journey:
+
+FIND A HADITH
+→ UNDERSTAND ITS SOURCES
+→ GENERATE LEARNING RESOURCES
+→ BUILD A LEARNING PACK
+→ ORGANISE A LEARNING PATH
+→ STUDY THE LESSON
+→ PRACTISE QUESTIONS
+→ TAKE ASSESSMENTS
+→ REVISE THROUGH FLASHCARDS
+→ TRACK REAL PROGRESS.
+
+Teachers should be able to create structured learning experiences and assess their students.
+
+Students should be able to study independently, practise, revise, and understand their progress.
+
+Institutions should be able to manage learning activities securely.
+
+The application must remain a unified SaaS product.
+
+MOST IMPORTANT:
+
+Repair the existing Gemini backend first. Preserve Steps 1–3. Then implement Step 4 incrementally, using the existing Master Hadith, ten resource generators, Learning Packs, Firebase authentication, PostgreSQL database, and existing design system.
+
+Prioritise functional implementation, Islamic educational integrity, security, database integrity, and measurable learning outcomes over decorative UI or mock functionality.

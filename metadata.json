@@ -1,0 +1,6 @@
+{
+  "name": "Hadith Studio",
+  "description": "Scholarly workspace for Arabic & Bangla Hadith study, PDF manuscript extraction, and selective AI learning resource generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

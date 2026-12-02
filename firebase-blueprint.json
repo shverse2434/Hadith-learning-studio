@@ -1,0 +1,602 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account record isolating PII (email) from public profiles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public scholar display name and institution label.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Islamic educational institution or research circle workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerId", "createdAt", "updatedAt"]
+    },
+    "TenantMembership": {
+      "title": "TenantMembership",
+      "description": "Server-validated user-to-tenant membership and role assignment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "role": {
+          "type": "string",
+          "enum": ["student", "teacher", "researcher", "institution_admin", "content_reviewer", "platform_admin"]
+        },
+        "status": { "type": "string", "enum": ["active", "invited", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "tenantId", "tenantName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "CollectionRecord": {
+      "title": "CollectionRecord",
+      "description": "Configured Hadith collection (Kutub al-Sittah + independent Mishkat al-Masabih).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "englishName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "arabicName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "banglaName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["kutub_al_sittah", "independent_compilation"] },
+        "availabilityStatus": {
+          "type": "string",
+          "enum": [
+            "collection_configured",
+            "dataset_not_imported",
+            "import_in_progress",
+            "partially_imported",
+            "import_completed",
+            "verification_pending",
+            "verified_publication_ready"
+          ]
+        },
+        "publicationScope": { "type": "string", "enum": ["central_public"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "englishName", "arabicName", "banglaName", "category", "availabilityStatus", "publicationScope", "updatedAt"]
+    },
+    "MasterHadithRecord": {
+      "title": "MasterHadithRecord",
+      "description": "Canonical Master Hadith linked to sources, occurrences, and learning packs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "publicationScope": { "type": "string", "enum": ["personal_private", "tenant_shared", "central_public"] },
+        "workflowState": {
+          "type": "string",
+          "enum": ["personal_draft", "personal_published", "institutional_pending_review", "central_pending_review", "central_verified"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "banglaTitle": { "type": "string", "maxLength": 240 },
+        "arabicMatn": { "type": "string", "minLength": 2, "maxLength": 12000 },
+        "normalizedArabicSearch": { "type": "string", "maxLength": 12000 },
+        "banglaTranslation": { "type": "string", "maxLength": 12000 },
+        "collectionCode": { "type": "string", "maxLength": 32 },
+        "book": { "type": "string", "maxLength": 200 },
+        "chapter": { "type": "string", "maxLength": 240 },
+        "hadithNumber": { "type": "string", "maxLength": 64 },
+        "verificationStatus": { "type": "string", "enum": ["Verified", "Unverified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "ownerId", "publicationScope", "workflowState", "title", "arabicMatn", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "HadithOccurrenceRecord": {
+      "title": "HadithOccurrenceRecord",
+      "description": "Edition-specific occurrence of a Master Hadith within a collection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "hadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "publicationScope": { "type": "string", "enum": ["personal_private", "tenant_shared", "central_public"] },
+        "collectionCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "editionId": { "type": "string", "maxLength": 128 },
+        "sourceHadithNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "originalArabicText": { "type": "string", "minLength": 2, "maxLength": 12000 },
+        "verificationStatus": { "type": "string", "enum": ["Verified", "Unverified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "hadithId", "ownerId", "publicationScope", "collectionCode", "sourceHadithNumber", "originalArabicText", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "SourceRecord": {
+      "title": "SourceRecord",
+      "description": "Publication, edition, and licensing metadata for Hadith sources.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "publicationScope": { "type": "string", "enum": ["personal_private", "tenant_shared", "central_public"] },
+        "sourceTitle": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "sourceType": { "type": "string", "maxLength": 64 },
+        "collectionCode": { "type": "string", "maxLength": 32 },
+        "licenceStatus": { "type": "string", "enum": ["verified_permitted", "attribution_required", "restricted_internal", "pending_clearance"] },
+        "verificationStatus": { "type": "string", "enum": ["Verified", "Unverified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "publicationScope", "sourceTitle", "sourceType", "licenceStatus", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Personal or institutional uploaded PDF manuscript metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "accessScope": { "type": "string", "enum": ["personal", "institution"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "accessScope", "createdAt", "updatedAt"]
+    },
+    "GeneratedResourceRecord": {
+      "title": "GeneratedResourceRecord",
+      "description": "One of the 10 selective learning resources linked to a Master Hadith.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "masterHadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resourceTypeId": { "type": "string", "maxLength": 64 },
+        "status": {
+          "type": "string",
+          "enum": ["not_generated", "selected", "queued", "generating", "generated", "needs_review", "approved", "rejected", "failed", "superseded", "archived"]
+        },
+        "evidenceClassification": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "enum": ["ar", "bn", "ar-bn", "en"] },
+        "modelId": { "type": "string", "maxLength": 64 },
+        "promptVersion": { "type": "string", "maxLength": 32 },
+        "versionNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "masterHadithId", "ownerId", "resourceTypeId", "status", "createdAt", "updatedAt"]
+    },
+    "ResourceVersionRecord": {
+      "title": "ResourceVersionRecord",
+      "description": "Immutable version snapshot for generated or reviewer-edited Hadith resources.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "resourceId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "masterHadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resourceTypeId": { "type": "string", "maxLength": 64 },
+        "versionNumber": { "type": "integer" },
+        "status": { "type": "string", "maxLength": 32 },
+        "modelId": { "type": "string", "maxLength": 64 },
+        "promptVersion": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "resourceId", "masterHadithId", "ownerId", "resourceTypeId", "versionNumber", "status", "modelId", "promptVersion", "createdAt"]
+    },
+    "LearningPackRecord": {
+      "title": "LearningPackRecord",
+      "description": "Multi-Hadith Complete Learning Pack with open signed-in, private, or institutional visibility.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "banglaTitle": { "type": "string", "maxLength": 240 },
+        "packCategory": {
+          "type": "string",
+          "enum": ["individual", "daily_study", "weekly_lesson", "thematic", "classroom_lesson", "research_collection", "exam_prep", "memorisation_pack"]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["open_signed_in", "private_draft", "institution_shared", "class_assigned"]
+        },
+        "hadithCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "packCategory", "visibility", "hadithCount", "createdAt", "updatedAt"]
+    },
+    "QuizAttemptRecord": {
+      "title": "QuizAttemptRecord",
+      "description": "Recorded MCQ quiz attempt and verified score owned by a learner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "masterHadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "masterHadithId", "score", "totalQuestions", "percentage", "createdAt"]
+    },
+    "StudyActivityRecord": {
+      "title": "StudyActivityRecord",
+      "description": "Genuine user study event (reading, Q&A practice, flashcard spaced repetition, audio revision).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "eventType": {
+          "type": "string",
+          "enum": ["reading_session", "qa_practice", "mcq_attempt", "flashcard_review", "audio_listen", "resource_generated", "resource_reviewed"]
+        },
+        "masterHadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "detail": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "eventType", "masterHadithId", "detail", "createdAt"]
+    },
+    "AiUsageLogRecord": {
+      "title": "AiUsageLogRecord",
+      "description": "Server-logged Gemini generation token usage and model execution telemetry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "masterHadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "resourceTypeId": { "type": "string", "maxLength": 64 },
+        "modelId": { "type": "string", "maxLength": 64 },
+        "totalTokens": { "type": "integer" },
+        "status": { "type": "string", "enum": ["completed", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "masterHadithId", "resourceTypeId", "modelId", "totalTokens", "status", "createdAt"]
+    },
+    "ImportBatchRecord": {
+      "title": "ImportBatchRecord",
+      "description": "Administrator-only batch import execution log and retry metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "collectionCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "providerId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "initiatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["queued", "processing", "completed", "partial_error", "failed", "rolled_back"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "collectionCode", "providerId", "initiatedBy", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Immutable security and editorial audit event log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "action", "targetType", "targetId", "createdAt"]
+    },
+    "LearningPathRecord": {
+      "title": "LearningPathRecord",
+      "description": "Structured Arabic + Bangla Hadith curriculum path with visibility and status controls.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "banglaTitle": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 64 },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "research"] },
+        "visibility": { "type": "string", "enum": ["private_draft", "open_signed_in", "institution_shared"] },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "category", "difficulty", "visibility", "status", "createdAt", "updatedAt"]
+    },
+    "LearningPathEnrolmentRecord": {
+      "title": "LearningPathEnrolmentRecord",
+      "description": "Learner enrolment into a structured Learning Path.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "learningPathId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "enrolledAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "learningPathId", "status", "enrolledAt", "updatedAt"]
+    },
+    "LessonProgressRecord": {
+      "title": "LessonProgressRecord",
+      "description": "Explicit learner progress record per lesson within a Learning Path.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "learningPathId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "lessonId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed", "needs_revision", "overdue"] },
+        "assessmentPassed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "learningPathId", "lessonId", "status", "assessmentPassed", "updatedAt"]
+    },
+    "InstitutionClassRecord": {
+      "title": "InstitutionClassRecord",
+      "description": "Teacher-led cohort or study group inside an institution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "tenantId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "enrolmentPolicy": { "type": "string", "enum": ["institution_open"] },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tenantId", "teacherId", "title", "enrolmentPolicy", "status", "createdAt", "updatedAt"]
+    },
+    "ClassMembershipRecord": {
+      "title": "ClassMembershipRecord",
+      "description": "Learner or teacher membership in an institution class.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "classId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "tenantId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["student", "teacher"] },
+        "status": { "type": "string", "enum": ["active", "removed"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classId", "tenantId", "userId", "role", "status", "joinedAt"]
+    },
+    "AssessmentRecord": {
+      "title": "AssessmentRecord",
+      "description": "Assessment metadata without secret answer keys (answer keys stored strictly server-side).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "assessmentType": { "type": "string", "maxLength": 64 },
+        "isOfficialExam": { "type": "boolean" },
+        "totalMarks": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "creatorId", "title", "assessmentType", "isOfficialExam", "totalMarks", "status", "createdAt", "updatedAt"]
+    },
+    "AssessmentAttemptSummaryRecord": {
+      "title": "AssessmentAttemptSummaryRecord",
+      "description": "Learner-owned assessment attempt summary record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "assessmentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["in_progress", "submitted", "awaiting_teacher_review", "graded"] },
+        "totalScore": { "type": "integer" },
+        "totalPossible": { "type": "integer" },
+        "percentage": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "assessmentId", "userId", "status", "totalScore", "totalPossible", "percentage", "updatedAt"]
+    },
+    "FlashcardScheduleRecord": {
+      "title": "FlashcardScheduleRecord",
+      "description": "SM-2 spaced repetition state per learner and flashcard.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 160 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "flashcardId": { "type": "string", "maxLength": 160 },
+        "masterHadithId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "number" },
+        "consecutiveSuccesses": { "type": "integer" },
+        "reviewCount": { "type": "integer" },
+        "nextReviewDate": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "flashcardId", "masterHadithId", "easeFactor", "intervalDays", "consecutiveSuccesses", "reviewCount", "nextReviewDate", "updatedAt"]
+    },
+    "LearningActivityRecord": {
+      "title": "LearningActivityRecord",
+      "description": "Append-only genuine learner study activity log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "activityType": { "type": "string", "maxLength": 64 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "activityType", "detail", "createdAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "In-app learner notification isolated strictly to recipient.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "category", "title", "message", "read", "createdAt"]
+    },
+    "NotificationPreferenceRecord": {
+      "title": "NotificationPreferenceRecord",
+      "description": "Per-user in-app and opt-in email notification settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "inAppEnabled": { "type": "boolean" },
+        "dueRevisionReminders": { "type": "boolean" },
+        "assignmentAlerts": { "type": "boolean" },
+        "assessmentResultAlerts": { "type": "boolean" },
+        "emailOptIn": { "type": "boolean" },
+        "emailDigestFrequency": { "type": "string", "enum": ["never", "daily", "weekly"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "inAppEnabled", "dueRevisionReminders", "assignmentAlerts", "assessmentResultAlerts", "emailOptIn", "emailDigestFrequency", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user PII isolated to owner and platform admin."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public scholar name and institution affiliation."
+    },
+    "/tenants/{tenantId}": {
+      "schema": { "$ref": "#/entities/Tenant" },
+      "description": "Educational institution workspaces."
+    },
+    "/tenantMemberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/TenantMembership" },
+      "description": "Separate user-to-tenant membership and role records."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/CollectionRecord" },
+      "description": "Seven configured Hadith collections."
+    },
+    "/masterHadiths/{hadithId}": {
+      "schema": { "$ref": "#/entities/MasterHadithRecord" },
+      "description": "Canonical Master Hadith records with personal/tenant/central scoping."
+    },
+    "/hadithOccurrences/{occurrenceId}": {
+      "schema": { "$ref": "#/entities/HadithOccurrenceRecord" },
+      "description": "Edition-specific Hadith source occurrences."
+    },
+    "/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/SourceRecord" },
+      "description": "Source editions, publishers, and licensing metadata."
+    },
+    "/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Uploaded PDF manuscript records isolated to owner."
+    },
+    "/generatedResources/{resourceId}": {
+      "schema": { "$ref": "#/entities/GeneratedResourceRecord" },
+      "description": "Generated learning resources linked to Master Hadiths."
+    },
+    "/resourceVersions/{versionId}": {
+      "schema": { "$ref": "#/entities/ResourceVersionRecord" },
+      "description": "Immutable resource version snapshots."
+    },
+    "/learningPacks/{packId}": {
+      "schema": { "$ref": "#/entities/LearningPackRecord" },
+      "description": "Complete multi-Hadith Learning Packs."
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttemptRecord" },
+      "description": "Recorded MCQ quiz attempts owned by learner."
+    },
+    "/studyActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/StudyActivityRecord" },
+      "description": "Recorded reading, Q&A, flashcard, and audio activity logs."
+    },
+    "/aiUsageLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AiUsageLogRecord" },
+      "description": "Gemini token usage and generation audit log."
+    },
+    "/importBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/ImportBatchRecord" },
+      "description": "Admin-only seven-collection import job logs."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogRecord" },
+      "description": "Append-only audit trail."
+    },
+    "/learningPaths/{pathId}": {
+      "schema": { "$ref": "#/entities/LearningPathRecord" },
+      "description": "Structured Step 4 Hadith Learning Paths."
+    },
+    "/learningPathEnrolments/{enrolmentId}": {
+      "schema": { "$ref": "#/entities/LearningPathEnrolmentRecord" },
+      "description": "Learner-owned path enrolments."
+    },
+    "/lessonProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/LessonProgressRecord" },
+      "description": "Learner-owned lesson progress state."
+    },
+    "/institutionClasses/{classId}": {
+      "schema": { "$ref": "#/entities/InstitutionClassRecord" },
+      "description": "Institution classes and study groups."
+    },
+    "/classMemberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/ClassMembershipRecord" },
+      "description": "Class enrolment memberships."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AssessmentRecord" },
+      "description": "Public/owner assessment metadata (secret keys excluded)."
+    },
+    "/assessmentAttemptSummaries/{attemptId}": {
+      "schema": { "$ref": "#/entities/AssessmentAttemptSummaryRecord" },
+      "description": "Learner-owned assessment attempt summaries."
+    },
+    "/flashcardProgress/{scheduleId}": {
+      "schema": { "$ref": "#/entities/FlashcardScheduleRecord" },
+      "description": "SM-2 spaced repetition state per learner."
+    },
+    "/learningActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/LearningActivityRecord" },
+      "description": "Append-only learner study activity logs."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "Recipient-isolated in-app notifications."
+    },
+    "/notificationPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/NotificationPreferenceRecord" },
+      "description": "Per-user notification and email digest settings."
+    }
+  }
+}
